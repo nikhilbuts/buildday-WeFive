@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RANGPUR</title>
+<style>
+:root{--paper:#f6ead0;--paper2:#ecd9b0;--ink:#3a2414;--muted:#7a5a3c;--accent:#b5381c;--gold:#d8962a;--panel:#fbf3e2;--line:#d9c29a;--ok:#3f7a3a;--bad:#b5381c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a1b10;color:var(--ink);font:18px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+.serif{font-family:Georgia,"Palatino Linotype",serif}
+#app{display:grid;grid-template-rows:64px 1fr;height:100vh}
+#hud{display:flex;align-items:center;gap:12px;padding:0 16px;background:linear-gradient(#5a2f17,#3f2010);color:#f6e6c4;box-shadow:0 2px 8px #0008;z-index:2}
+#hud .brand{font-family:Georgia,serif;font-size:28px;letter-spacing:5px;color:#ffd58a;margin-right:8px}
+.chip{background:#ffffff18;border:1px solid #ffffff30;border-radius:20px;padding:4px 12px;white-space:nowrap}
+.sp{flex:1}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid #0003;padding:8px 16px;background:var(--gold);color:#2a1606;font-weight:600}
+button:hover{filter:brightness(1.08)}
+button.red{background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:inherit;border-color:currentColor}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{display:grid;grid-template-columns:1fr 540px;min-height:0}
+#mapWrap{position:relative;background:#1f150c;min-width:0;min-height:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#side{background:var(--panel);display:flex;flex-direction:column;min-height:0;border-left:3px solid #8a5a2b}
+.tabs{display:flex}
+.tabs button{flex:1;border-radius:0;background:var(--paper2);border:none;border-bottom:3px solid transparent;color:var(--muted)}
+.tabs button.on{background:var(--panel);color:var(--ink);border-bottom-color:var(--accent)}
+.pane{flex:1;overflow:auto;padding:12px 14px}
+.vrow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.vrow:hover{background:var(--paper);border-color:var(--line)}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #0004;flex:none}
+.small{font-size:15px;color:var(--muted)}
+.wh{padding:8px 0;border-bottom:1px dashed var(--line)}
+.wh b{color:var(--accent)}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.card{background:var(--panel);border-radius:16px;width:min(1180px,94vw);max-height:92vh;overflow:auto;padding:22px 26px;box-shadow:0 20px 60px #000a;position:relative}
+.card h2{margin:0 0 6px;font-family:Georgia,serif}
+.x{position:absolute;top:12px;right:14px}
+.qgrid{display:grid;grid-template-columns:340px 1fr;gap:20px}
+.qbtns{display:flex;flex-direction:column;gap:8px}
+.qbtns .row{display:flex;gap:6px}
+.qbtns select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);flex:1;min-width:0}
+.log{background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:12px;height:52vh;overflow:auto}
+.log .q{color:var(--muted);font-style:italic;margin-top:10px}
+.log .a{margin:4px 0 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:5px;padding:1px 6px;vertical-align:2px}
+.tag.first{background:#d6ecd2;color:#245a22}.tag.second{background:#f6dfb0;color:#7a4a08}
+.pin{display:inline-block;background:#f3d9a6;border-radius:6px;padding:0 6px;font-size:14px;margin-left:6px}
+.clue{border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:8px;padding:6px 10px;margin:6px 0;background:#fffaf0;font-size:16px}
+.clue.motive{border-left-color:#8a3fa0}.clue.opportunity{border-left-color:#2e5f9a}.clue.evidence{border-left-color:var(--accent)}.clue.clash{border-left-color:#e01010;background:#ffeaea}
+.clue.sel{outline:3px solid var(--accent)}
+.status{font-weight:700}.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.unk{color:var(--muted)}
+#title{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(#4a2a14,#160c05)}
+#title .box{text-align:center;color:#f6e6c4;max-width:900px;padding:30px}
+#title h1{font-family:Georgia,serif;font-size:110px;letter-spacing:22px;margin:0;color:#ffd58a;text-shadow:0 6px 30px #000}
+#title p{font-size:22px}
+#title input{font:inherit;width:140px;padding:6px 10px;border-radius:8px;border:none}
+#scene{position:fixed;inset:0;z-index:30;display:none;background:#000}
+#scene canvas{width:100%;height:100%;display:block}
+#sceneText{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:min(1200px,90vw);background:#1d1209ee;color:#fbe9c6;border:2px solid #d8962a;border-radius:14px;padding:20px 26px;font:26px/1.45 Georgia,serif;min-height:120px}
+#sceneText .who{color:#ffcf7a;font-weight:bold}
+#replayBar{position:absolute;left:12px;right:12px;bottom:12px;background:#1d1209e6;color:#fbe9c6;border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:3}
+#replayBar input{flex:1}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d1209e6;color:#fbe9c6;padding:10px 18px;border-radius:12px;display:none;z-index:3;font-size:20px;max-width:80%}
+#tl{width:100%;background:#fffaf0;border:1px solid var(--line);border-radius:10px}
+.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.acc .col{background:#fffaf0;border:1px solid var(--line);border-radius:10px;padding:8px;max-height:52vh;overflow:auto}
+.acc h3{margin:4px 0 8px;font-family:Georgia,serif}
+.bar{height:22px;background:#e6d3ad;border-radius:12px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#d8962a,#3f7a3a)}
+@media (max-width:1400px){main{grid-template-columns:1fr 430px}html,body{font-size:16px}}
+</style></head><body>
+<div id="app">
+ <div id="hud"><span class="brand">RANGPUR</span><span class="chip" id="hDay">Day 1 of 3</span><span class="chip" id="hClock">8:00 am</span><span class="chip" id="hSearch">Searches 3</span><span class="chip" id="hSeed"></span><span class="sp"></span>
+  <button class="ghost" id="bSpeed" title="Time speed">▶ 1×</button><button class="ghost" id="bRest">Rest till morning</button><button id="bNote">Notebook</button><button class="red" id="bAccuse">Accuse</button></div>
+ <main><div id="mapWrap"><canvas id="map"></canvas><div id="toast"></div>
+  <div id="replayBar"><button id="rpPlay">❚❚</button><span id="rpTime">8:00 pm</span><input type="range" id="rpSlide" min="0" max="660" value="0"><button id="rpClose" class="ghost">Close replay</button></div></div>
+  <aside id="side"><div class="tabs"><button class="on" data-tab="vill">Villagers</button><button data-tab="whis">Village whispers</button><button data-tab="clues">Clues</button></div>
+   <div class="pane" id="pane"></div></aside></main>
+</div>
+<div id="title"><div class="box"><h1>RANGPUR</h1><p class="serif">The dairy co-op's cashbox vanished the night before the village fair.<br>You are the new constable from Gandhinagar. You have <b>three days</b>.</p>
+ <p>Seed <input id="seedIn" type="number"> &nbsp; <select id="diffIn" style="font:inherit;padding:6px;border-radius:8px"><option value="easy">Easy</option><option value="hard">Hard</option></select></p>
+ <p><button id="bStart" style="font-size:26px;padding:12px 36px">Begin the investigation</button></p><p class="small" id="genMsg" style="color:#e9cfa0"></p>
+ <div class="small" style="color:#d9bf90;max-width:760px;margin:auto">Click a villager to question them (5 questions each per day). Click a place to search it (3 searches a day). Your notebook pins every clue and draws a red thread between testimonies that clash. When ready, accuse with a MOTIVE, an OPPORTUNITY and an EVIDENCE card.</div></div></div>
+<div class="modal" id="mQ"><div class="card" id="cQ"></div></div>
+<div class="modal" id="mN"><div class="card" id="cN"></div></div>
+<div class="modal" id="mA"><div class="card" id="cA"></div></div>
+<div class="modal" id="mR"><div class="card" id="cR" style="width:min(900px,94vw)"></div></div>
+<div class="modal" id="mS"><div class="card" id="cS" style="width:min(720px,94vw)"></div></div>
+<div id="scene"><canvas id="sceneC"></canvas><div id="sceneText"></div></div>
+<script>

@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RANGPUR</title>
+<style>
+:root{--paper:#f6ead0;--paper2:#ecd9b0;--ink:#3a2414;--muted:#7a5a3c;--accent:#b5381c;--gold:#d8962a;--panel:#fbf3e2;--line:#d9c29a;--ok:#3f7a3a;--bad:#b5381c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a1b10;color:var(--ink);font:18px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+.serif{font-family:Georgia,"Palatino Linotype",serif}
+#app{display:grid;grid-template-rows:64px 1fr;height:100vh}
+#hud{display:flex;align-items:center;gap:12px;padding:0 16px;background:linear-gradient(#5a2f17,#3f2010);color:#f6e6c4;box-shadow:0 2px 8px #0008;z-index:2}
+#hud .brand{font-family:Georgia,serif;font-size:28px;letter-spacing:5px;color:#ffd58a;margin-right:8px}
+.chip{background:#ffffff18;border:1px solid #ffffff30;border-radius:20px;padding:4px 12px;white-space:nowrap}
+.sp{flex:1}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid #0003;padding:8px 16px;background:var(--gold);color:#2a1606;font-weight:600}
+button:hover{filter:brightness(1.08)}
+button.red{background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:inherit;border-color:currentColor}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{display:grid;grid-template-columns:1fr 540px;min-height:0}
+#mapWrap{position:relative;background:#1f150c;min-width:0;min-height:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#side{background:var(--panel);display:flex;flex-direction:column;min-height:0;border-left:3px solid #8a5a2b}
+.tabs{display:flex}
+.tabs button{flex:1;border-radius:0;background:var(--paper2);border:none;border-bottom:3px solid transparent;color:var(--muted)}
+.tabs button.on{background:var(--panel);color:var(--ink);border-bottom-color:var(--accent)}
+.pane{flex:1;overflow:auto;padding:12px 14px}
+.vrow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.vrow:hover{background:var(--paper);border-color:var(--line)}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #0004;flex:none}
+.small{font-size:15px;color:var(--muted)}
+.wh{padding:8px 0;border-bottom:1px dashed var(--line)}
+.wh b{color:var(--accent)}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.card{background:var(--panel);border-radius:16px;width:min(1180px,94vw);max-height:92vh;overflow:auto;padding:22px 26px;box-shadow:0 20px 60px #000a;position:relative}
+.card h2{margin:0 0 6px;font-family:Georgia,serif}
+.x{position:absolute;top:12px;right:14px}
+.qgrid{display:grid;grid-template-columns:340px 1fr;gap:20px}
+.qbtns{display:flex;flex-direction:column;gap:8px}
+.qbtns .row{display:flex;gap:6px}
+.qbtns select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);flex:1;min-width:0}
+.log{background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:12px;height:52vh;overflow:auto}
+.log .q{color:var(--muted);font-style:italic;margin-top:10px}
+.log .a{margin:4px 0 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:5px;padding:1px 6px;vertical-align:2px}
+.tag.first{background:#d6ecd2;color:#245a22}.tag.second{background:#f6dfb0;color:#7a4a08}
+.pin{display:inline-block;background:#f3d9a6;border-radius:6px;padding:0 6px;font-size:14px;margin-left:6px}
+.clue{border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:8px;padding:6px 10px;margin:6px 0;background:#fffaf0;font-size:16px}
+.clue.motive{border-left-color:#8a3fa0}.clue.opportunity{border-left-color:#2e5f9a}.clue.evidence{border-left-color:var(--accent)}.clue.clash{border-left-color:#e01010;background:#ffeaea}
+.clue.sel{outline:3px solid var(--accent)}
+.status{font-weight:700}.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.unk{color:var(--muted)}
+#title{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(#4a2a14,#160c05)}
+#title .box{text-align:center;color:#f6e6c4;max-width:900px;padding:30px}
+#title h1{font-family:Georgia,serif;font-size:110px;letter-spacing:22px;margin:0;color:#ffd58a;text-shadow:0 6px 30px #000}
+#title p{font-size:22px}
+#title input{font:inherit;width:140px;padding:6px 10px;border-radius:8px;border:none}
+#scene{position:fixed;inset:0;z-index:30;display:none;background:#000}
+#scene canvas{width:100%;height:100%;display:block}
+#sceneText{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:min(1200px,90vw);background:#1d1209ee;color:#fbe9c6;border:2px solid #d8962a;border-radius:14px;padding:20px 26px;font:26px/1.45 Georgia,serif;min-height:120px}
+#sceneText .who{color:#ffcf7a;font-weight:bold}
+#replayBar{position:absolute;left:12px;right:12px;bottom:12px;background:#1d1209e6;color:#fbe9c6;border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:3}
+#replayBar input{flex:1}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d1209e6;color:#fbe9c6;padding:10px 18px;border-radius:12px;display:none;z-index:3;font-size:20px;max-width:80%}
+#tl{width:100%;background:#fffaf0;border:1px solid var(--line);border-radius:10px}
+.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.acc .col{background:#fffaf0;border:1px solid var(--line);border-radius:10px;padding:8px;max-height:52vh;overflow:auto}
+.acc h3{margin:4px 0 8px;font-family:Georgia,serif}
+.bar{height:22px;background:#e6d3ad;border-radius:12px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#d8962a,#3f7a3a)}
+@media (max-width:1400px){main{grid-template-columns:1fr 430px}html,body{font-size:16px}}
+</style></head><body>
+<div id="app">
+ <div id="hud"><span class="brand">RANGPUR</span><span class="chip" id="hDay">Day 1 of 3</span><span class="chip" id="hClock">8:00 am</span><span class="chip" id="hSearch">Searches 3</span><span class="chip" id="hSeed"></span><span class="sp"></span>
+  <button class="ghost" id="bSpeed" title="Time speed">▶ 1×</button><button class="ghost" id="bRest">Rest till morning</button><button id="bNote">Notebook</button><button class="red" id="bAccuse">Accuse</button></div>
+ <main><div id="mapWrap"><canvas id="map"></canvas><div id="toast"></div>
+  <div id="replayBar"><button id="rpPlay">❚❚</button><span id="rpTime">8:00 pm</span><input type="range" id="rpSlide" min="0" max="660" value="0"><button id="rpClose" class="ghost">Close replay</button></div></div>
+  <aside id="side"><div class="tabs"><button class="on" data-tab="vill">Villagers</button><button data-tab="whis">Village whispers</button><button data-tab="clues">Clues</button></div>
+   <div class="pane" id="pane"></div></aside></main>
+</div>
+<div id="title"><div class="box"><h1>RANGPUR</h1><p class="serif">The dairy co-op's cashbox vanished the night before the village fair.<br>You are the new constable from Gandhinagar. You have <b>three days</b>.</p>
+ <p>Seed <input id="seedIn" type="number"> &nbsp; <select id="diffIn" style="font:inherit;padding:6px;border-radius:8px"><option value="easy">Easy</option><option value="hard">Hard</option></select></p>
+ <p><button id="bStart" style="font-size:26px;padding:12px 36px">Begin the investigation</button></p><p class="small" id="genMsg" style="color:#e9cfa0"></p>
+ <div class="small" style="color:#d9bf90;max-width:760px;margin:auto">Click a villager to question them (5 questions each per day). Click a place to search it (3 searches a day). Your notebook pins every clue and draws a red thread between testimonies that clash. When ready, accuse with a MOTIVE, an OPPORTUNITY and an EVIDENCE card.</div></div></div>
+<div class="modal" id="mQ"><div class="card" id="cQ"></div></div>
+<div class="modal" id="mN"><div class="card" id="cN"></div></div>
+<div class="modal" id="mA"><div class="card" id="cA"></div></div>
+<div class="modal" id="mR"><div class="card" id="cR" style="width:min(900px,94vw)"></div></div>
+<div class="modal" id="mS"><div class="card" id="cS" style="width:min(720px,94vw)"></div></div>
+<div id="scene"><canvas id="sceneC"></canvas><div id="sceneText"></div></div>
+<script>
+'use strict';
+/* ================= 1. UTIL ================= */
+const WW = 1600, WH = 1000, DAY = 1440;
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+class RNG {
+  constructor(s) { this.f = mulberry32(s >>> 0); }
+  next() { return this.f(); }
+  int(a, b) { return a + Math.floor(this.f() * (b - a + 1)); }
+  range(a, b) { return a + this.f() * (b - a); }
+  pick(a) { return a[Math.floor(this.f() * a.length)]; }
+  chance(p) { return this.f() < p; }
+  shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.f() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+}
+function hashSeed(...parts) { let h = 2166136261 >>> 0; const s = parts.join('|'); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const hourOf = t => ((t % DAY) + DAY) % DAY / 60;
+const dayOf = t => Math.floor(t / DAY) + 1;
+const T = (day, h, m = 0) => (day - 1) * DAY + h * 60 + m;
+function clockStr(t) {
+  const m = ((Math.round(t) % DAY) + DAY) % DAY; let h = Math.floor(m / 60); const mm = m % 60;
+  const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return `${h}:${String(mm).padStart(2, '0')} ${ap}`;
+}
+const HOURW = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+function hourWord(h) { h = ((h % 24) + 24) % 24; if (h === 0) return 'midnight'; return HOURW[h % 12]; }
+function approxTime(t, r) {
+  const m = ((Math.round(t / 15) * 15) % DAY + DAY) % DAY; const h = Math.floor(m / 60), mm = m % 60;
+  let s;
+  if (mm === 0) s = h === 0 ? 'midnight' : `${hourWord(h)} o'clock`;
+  else if (mm === 15) s = `quarter past ${hourWord(h)}`;
+  else if (mm === 30) s = `half past ${hourWord(h)}`;
+  else s = `quarter to ${hourWord(h + 1)}`;
+  const pre = r ? r.pick(['around', 'about', 'maybe', 'near', 'around']) : 'around';
+  return `${pre} ${s}`;
+}
+function shortTime(t) { const m = ((Math.round(t / 5) * 5) % DAY + DAY) % DAY; let h = Math.floor(m / 60); const mm = m % 60; const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return mm ? `${h}:${String(mm).padStart(2, '0')}${ap}` : `${h}${ap}`; }
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) { const v = attrs[k]; if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else if (v !== false && v != null) e.setAttribute(k, v); }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ================= 2. DATA ================= */
+const LOCS = {
+  chowk: { name: 'the chowk', x: 800, y: 500, lamp: 150 },
+  dairy: { name: 'the dairy', x: 1075, y: 335, lamp: 110 },
+  temple: { name: 'the temple', x: 565, y: 240, lamp: 90 },
+  store: { name: 'the temple storeroom', x: 455, y: 200, hide: 1 },
+  stepwell: { name: 'the step-well', x: 290, y: 515, hide: 1 },
+  teastall: { name: 'the tea stall', x: 935, y: 600, lamp: 100 },
+  kirana: { name: 'the kirana shop', x: 680, y: 625 },
+  school: { name: 'the school', x: 1165, y: 665 },
+  pond: { name: 'the pond', x: 1330, y: 835 },
+  fields: { name: 'the fields', x: 1390, y: 185 },
+  haystack: { name: 'the haystack', x: 1215, y: 112, hide: 1 },
+  kiln: { name: "the potter's kiln", x: 185, y: 735 },
+  road: { name: 'the Gandhinagar road', x: 1590, y: 470, offmap: 1 },
+};
+const PEOPLE = [
+  { name: 'Hasmukh Patel', short: 'Hasmukh', hon: 'bhai', role: 'dairy co-op secretary', pers: 'proud', home: [1195, 470], sex: 'm', build: 'medium', skin: '#a8714a' },
+  { name: 'Bhikhabhai Rabari', short: 'Bhikhabhai', hon: '', role: 'milkman', pers: 'grumpy', home: [1310, 585], sex: 'm', build: 'tall', skin: '#8a5a36' },
+  { name: 'Kanta Shah', short: 'Kanta', hon: 'ben', role: 'tea-stall owner', pers: 'gossipy', home: [1005, 735], sex: 'f', build: 'short', skin: '#b07a52' },
+  { name: 'Ramesh Chaudhary', short: 'Ramesh', hon: 'bhai', role: 'farmer', pers: 'grumpy', home: [1455, 330], sex: 'm', build: 'tall', skin: '#7d4f2e' },
+  { name: 'Jivan Prajapati', short: 'Jivan', hon: 'bhai', role: 'potter', pers: 'nervous', home: [300, 850], sex: 'm', build: 'medium', skin: '#8f5d3a' },
+  { name: 'Savita Vankar', short: 'Savita', hon: 'ben', role: 'weaver', pers: 'nervous', home: [420, 390], sex: 'f', build: 'short', skin: '#9a6842' },
+  { name: 'Dinesh Joshi', short: 'Dinesh', hon: 'maharaj', role: 'temple priest', pers: 'proud', home: [665, 135], sex: 'm', build: 'medium', skin: '#b8835a' },
+  { name: 'Meena Trivedi', short: 'Meena', hon: 'ben', role: 'schoolteacher', pers: 'proud', home: [1070, 875], sex: 'f', build: 'medium', skin: '#b3805a' },
+  { name: 'Govind Desai', short: 'Govind', hon: 'bhai', role: 'sarpanch', pers: 'proud', home: [700, 365], sex: 'm', build: 'tall', skin: '#a06a42' },
+  { name: 'Mahesh Modi', short: 'Mahesh', hon: 'bhai', role: 'kirana shopkeeper', pers: 'nervous', home: [555, 655], sex: 'm', build: 'short', skin: '#b4805a' },
+  { name: 'Nathu Darji', short: 'Nathu', hon: 'bhai', role: 'tailor', pers: 'gossipy', home: [830, 835], sex: 'm', build: 'medium', skin: '#94603c' },
+  { name: 'Chintu', short: 'Chintu', hon: '', role: 'curious child', pers: 'curious', home: [470, 835], sex: 'm', build: 'child', skin: '#a56f47' },
+];
+const SEC = 0, MILK = 1, TEA = 2, FARM = 3, POT = 4, WEAVE = 5, PRIEST = 6, TEACH = 7, SARP = 8, SHOP = 9, TAILOR = 10, KID = 11;
+PEOPLE.forEach((p, i) => { LOCS['h' + i] = { name: i === KID ? "Chintu's house" : `${p.short}'s house`, x: p.home[0], y: p.home[1], home: i }; });
+const callName = i => { const p = PEOPLE[i]; return p.hon ? `${p.short}-${p.hon}` : p.short; };
+const SHAWLS = [
+  { k: 'red', c: '#b3262a' }, { k: 'maroon', c: '#6e1f2a' }, { k: 'saffron', c: '#e07b1a' }, { k: 'indigo', c: '#2e3f7f' },
+  { k: 'green', c: '#3f7a3a' }, { k: 'white', c: '#ece6d6' }, { k: 'brown', c: '#7a5230' }, { k: 'grey', c: '#7d7d7d' }, { k: 'pink', c: '#d65a8a' },
+];
+const SHOES = ['rubber chappals', 'leather mojaris', 'kolhapuri chappals', 'canvas shoes', 'gumboots'];
+const ITEMS_M = ['a brass snuff tin', 'a bidi bundle tied with red thread', 'a copper ring etched with Ambe Ma', 'a folded bus ticket from Mehsana', 'a rudraksha bead on a broken string', 'a carved wooden comb', 'a small brass key on a black cord'];
+const ITEMS_F = ['a piece of broken green glass bangle', 'a silver toe-ring', 'a red-and-gold hair clip', 'a tiny brass Krishna locket'];
+const BUILDW = { tall: 'a tall figure', medium: 'someone of middling height', short: 'a short figure', child: 'a small figure, a child maybe' };
+// routine: [hour, dest] ; 'home','social','rounds' resolved per day
+const ROUTINES = {
+  [SEC]: { wake: 6, sleep: 22, r: [[6.5, 'home'], [7, 'dairy'], [12.5, 'home'], [14, 'dairy'], [18, 'teastall'], [19, 'dairy'], [20.75, 'home']] },
+  [MILK]: { wake: 4, sleep: 21, r: [[4, 'home'], [5.5, 'dairy'], [7, 'rounds'], [10, 'home'], [16, 'dairy'], [17.5, 'teastall'], [19, 'home']] },
+  [TEA]: { wake: 5, sleep: 23.5, r: [[5.5, 'teastall'], [13, 'home'], [15, 'teastall'], [22.9, 'home']] },
+  [FARM]: { wake: 5, sleep: 21.5, r: [[5.5, 'fields'], [12, 'home'], [14, 'fields'], [17.5, 'teastall'], [19.5, 'home']] },
+  [POT]: { wake: 6, sleep: 22, r: [[6.5, 'kiln'], [12, 'home'], [13, 'kiln'], [17, 'social'], [19.5, 'home']] },
+  [WEAVE]: { wake: 6, sleep: 22, r: [[6, 'home'], [11, 'kirana'], [11.6, 'home'], [17.5, 'social'], [19.5, 'home']] },
+  [PRIEST]: { wake: 4, sleep: 21.5, r: [[4.5, 'temple'], [10, 'home'], [11, 'temple'], [13, 'home'], [16.5, 'temple'], [20.5, 'home']] },
+  [TEACH]: { wake: 6, sleep: 22.5, r: [[7.5, 'school'], [13.5, 'school'], [16, 'kirana'], [16.7, 'social'], [19, 'home']] },
+  [SARP]: { wake: 6, sleep: 22.5, r: [[7, 'chowk'], [9, 'dairy'], [10, 'home'], [16, 'chowk'], [18, 'teastall'], [20, 'home']] },
+  [SHOP]: { wake: 6, sleep: 22, r: [[7, 'kirana'], [13, 'home'], [14, 'kirana'], [20, 'home']] },
+  [TAILOR]: { wake: 7, sleep: 22.5, r: [[8, 'home'], [16, 'teastall'], [17.5, 'social'], [20, 'home']] },
+  [KID]: { wake: 6.5, sleep: 21, r: [[7.5, 'school'], [13, 'home'], [14, 'pond'], [15.5, 'chowk'], [17, 'social'], [19, 'home']] },
+};
+const SOCIAL = ['teastall', 'temple', 'chowk', 'teastall', 'kirana'];
+/* ================= 3. VILLAGE SIMULATION ================= */
+const LOC_IDS = Object.keys(LOCS);
+const LOC_IX = Object.fromEntries(LOC_IDS.map((k, i) => [k, i]));
+const MODES = { sleep: 0, window: 1, at: 2, walk: 3, away: 4 };
+const MODE_NAMES = ['sleep', 'window', 'at', 'walk', 'away'];
+const MOTIVE_KINDS = new Set(['debt', 'refused', 'demand', 'grudge', 'jealous']);
+const JUICE = { debt: 3, refused: 4, demand: 4, grudge: 3, jealous: 3, quarrel: 2, cash: 1, away: 2, theft: 1, asked: 5, suspects: 6, seen: 6, plant: 6, threat: 7, met: 5, searched: 3, found: 6 };
+const WHISPER_KINDS = new Set(['asked', 'suspects', 'seen', 'plant', 'threat', 'met', 'searched', 'found']);
+function darkness(t) { const h = hourOf(t); if (h >= 6.5 && h < 17.5) return 0; if (h >= 17.5 && h < 19.5) return (h - 17.5) / 2; if (h >= 5 && h < 6.5) return 1 - (h - 5) / 1.5; return 1; }
+const nightOf = t => dayOf(t - 12 * 60); // the night that began on the evening of day N
+
+class World {
+  constructor(seed, diff) {
+    this.seed = seed; this.diff = diff; this.R = new RNG(seed);
+    this.t = 0; this.N = 5 * DAY + 2;
+    this.P = PEOPLE.map((d, i) => ({
+      id: i, d, home: 'h' + i, pos: { x: d.home[0], y: d.home[1] + 24 }, loc: 'h' + i, dest: 'h' + i, path: [], mode: 'sleep',
+      acts: [], scripts: [], script: null, ev: [], mem: [], rum: new Map(), op: new Array(12).fill(0), money: 0, heat: 0,
+      gossip: { gossipy: .9, curious: .6, proud: .4, nervous: .25, grumpy: .22 }[d.pers], lastSaw: {}, timeErr: 0, told: new Set(), arr: [],
+    }));
+    this.debts = []; this.rumors = []; this.prints = {}; this.drops = {}; this.marks = {}; this.hooks = {}; this.extra = {};
+    this.box = { loc: 'dairy', found: false, hist: [{ t: 0, loc: 'dairy' }] }; this.whispers = []; this.live = false; this.shown = {};
+    this.culprit = -1; this.friend = -1; this.away = -1; this.rain = null; this.moves = 0;
+    this.lx = this.P.map(() => new Float32Array(this.N)); this.ly = this.P.map(() => new Float32Array(this.N));
+    this.lm = this.P.map(() => new Uint8Array(this.N)); this.ll = this.P.map(() => new Uint8Array(this.N));
+    this.setup();
+  }
+  setup() {
+    const R = this.R, P = this.P;
+    // attire
+    const sh = R.shuffle(SHAWLS.slice()).slice(0, 7);
+    const adults = P.filter(p => p.id !== KID);
+    const order = R.shuffle(adults.slice());
+    order.forEach((p, i) => { p.shawl = i < 7 ? sh[i] : R.pick(sh); });
+    P[KID].shawl = { k: 'yellow', c: '#d9b422' };
+    const cnt = {};
+    for (const p of R.shuffle(adults.slice())) {
+      let s; do { s = R.pick(SHOES); } while ((cnt[s] || 0) >= 3);
+      cnt[s] = (cnt[s] || 0) + 1; p.shoe = s;
+      p.size = p.d.build === 'tall' ? 'large' : p.d.build === 'short' ? 'small' : R.pick(['large', 'small']);
+    }
+    P[KID].shoe = 'rubber chappals'; P[KID].size = 'tiny';
+    const im = R.shuffle(ITEMS_M.slice()), iff = R.shuffle(ITEMS_F.slice());
+    for (const p of P) p.item = p.id === KID ? 'a tin whistle' : p.d.sex === 'f' ? iff.pop() : im.pop();
+    const maxErr = this.diff === 'easy' ? 25 : 60;
+    for (const p of P) p.timeErr = R.int(-maxErr, maxErr);
+    const MONEY = { [SEC]: [7000, 12000], [MILK]: [900, 3000], [TEA]: [700, 2500], [FARM]: [300, 2500], [POT]: [150, 1200], [WEAVE]: [150, 1200], [PRIEST]: [900, 3500], [TEACH]: [3000, 6000], [SARP]: [8000, 15000], [SHOP]: [3000, 8000], [TAILOR]: [300, 2000], [KID]: [10, 40] };
+    for (const p of P) p.money = R.int(...MONEY[p.id]);
+    // opinions
+    for (const a of P) for (const b of P) if (a !== b) a.op[b.id] = R.int(-15, 35);
+    for (const a of P) { a.op[KID] = R.int(15, 50); P[KID].op[a.id] = R.int(0, 50); a.op[a.id] = 0; }
+    const pool = [MILK, TEA, FARM, POT, WEAVE, PRIEST, TEACH, SARP, SHOP, TAILOR];
+    const pairs = () => { const s = R.shuffle(pool.slice()); return [s[0], s[1]]; };
+    for (let k = 0; k < 2; k++) { const [x, y] = pairs(); const v = R.int(60, 85); P[x].op[y] = v; P[y].op[x] = v - R.int(0, 12); }
+    for (let k = 0; k < 2; k++) { const [x, y] = pairs(); P[x].op[y] = R.int(-60, -30); P[y].op[x] = R.int(-55, -25); }
+    // away person (night two) — decided up front because they leave on the evening bus
+    this.awayCand = R.chance(.6) ? R.pick([TEACH, TAILOR, WEAVE, POT, SHOP, PRIEST]) : -1;
+    // debts & grudges
+    const debtors = R.shuffle(pool.filter(i => i !== SARP && i !== SHOP).slice()).slice(0, 4);
+    for (const d of debtors) {
+      const cr = R.pick([SEC, SEC, SARP, SHOP, TEACH].filter(c => c !== d));
+      const amt = R.pick([2000, 3000, 4000, 5000, 6000, 8000]);
+      this.debts.push({ d, c: cr, amt, paid: false });
+      P[d].op[cr] -= R.int(0, 15);
+      this.newRumor('debt', d, cr, cr === SEC ? 'dairy' : 'h' + cr, amt, cr, [P[d], P[cr], P[R.pick(pool)]]);
+    }
+    const WHY = ['the co-op docked his milk money for "watering"', 'the co-op refused him an advance from the welfare fund', 'Hasmukh-bhai shamed him at the last co-op meeting', 'the co-op cancelled his membership for a month'];
+    const gr = R.shuffle(pool.slice()).slice(0, 2);
+    for (const g of gr) {
+      P[g].op[SEC] = R.int(-60, -35); P[SEC].op[g] -= 10;
+      const why = R.pick(WHY).replace(/his/g, P[g].d.sex === 'f' ? 'her' : 'his').replace(/him/g, P[g].d.sex === 'f' ? 'her' : 'him');
+      this.newRumor('grudge', g, SEC, 'dairy', 0, g, [P[g], P[R.pick(pool)], P[R.pick(pool)]], { why });
+    }
+    // scheduled village events
+    const payee = R.pick([MILK, FARM]);
+    this.addExtra(1, MILK, { t0: T(1, 10, 0), t1: T(1, 10, 50), dest: 'dairy', mode: 'at', prio: 2 });
+    this.addExtra(1, FARM, { t0: T(1, 10, 5), t1: T(1, 10, 50), dest: 'dairy', mode: 'at', prio: 2 });
+    this.addExtra(1, SEC, { t0: T(1, 9, 50), t1: T(1, 11, 0), dest: 'dairy', mode: 'at', prio: 2 });
+    this.hook(T(1, 10, 30), () => {
+      const p = P[payee]; if (p.loc !== 'dairy') return;
+      const amt = R.pick([400, 600, 800]); p.op[SEC] -= 18; p.money -= 0;
+      const wit = P.filter(x => x.loc === 'dairy' && x.mode === 'at');
+      this.addEv(wit, { type: 'docked', a: SEC, b: payee, amt, loc: 'dairy' });
+      this.newRumor('grudge', payee, SEC, 'dairy', amt, payee, wit, { why: `Hasmukh-bhai docked ₹${amt} from ${p.d.sex === 'f' ? 'her' : 'his'} milk payment in front of everyone` });
+    });
+    const attendees = [SEC, SARP, PRIEST, TEACH, ...R.shuffle(pool.filter(i => ![SARP, PRIEST, TEACH].includes(i))).slice(0, 3)].filter(i => i !== this.awayCand);
+    this.cashAmt = R.pick([18500, 21000, 24500, 27250, 31000]);
+    for (const i of attendees) this.addExtra(2, i, { t0: T(2, 19, 0) + R.int(-10, 5), t1: T(2, 20, 0), dest: 'dairy', mode: 'at', prio: 2 });
+    this.addExtra(2, SEC, { t0: T(2, 18, 45), t1: T(2, 21, 0), dest: 'dairy', mode: 'at', prio: 2 });
+    this.hook(T(2, 19, 35), () => {
+      const wit = P.filter(x => x.loc === 'dairy' && x.mode === 'at');
+      this.addEv(wit, { type: 'meeting', a: SEC, amt: this.cashAmt, loc: 'dairy' });
+      this.newRumor('cash', SEC, SEC, 'dairy', this.cashAmt, SEC, wit);
+    });
+    if (this.awayCand >= 0) {
+      const a = this.awayCand;
+      this.addExtra(2, a, { t0: T(2, 17, 0), t1: T(3, 0, 0), dest: 'road', mode: 'away', prio: 4 });
+      this.addExtra(3, a, { t0: T(3, 0, 0), t1: T(3, 8, 20), dest: 'road', mode: 'away', prio: 4 });
+      this.hook(T(2, 17, 0), () => {
+        const wit = P.filter(x => x.id !== a && x.mode === 'at' && dist(x.pos, P[a].pos) < 400).slice(0, 4);
+        this.newRumor('away', a, a, 'road', 0, a, [P[a], ...wit, P[TEA]]);
+      });
+    }
+    this.hook(T(2, 20, 0), () => this.planCrime());
+    this.hook(T(3, 7, 0), () => this.morningAfter());
+  }
+  addExtra(day, who, act) { ((this.extra[day] ||= {})[who] ||= []).push(act); }
+  hook(t, fn) { (this.hooks[t] ||= []).push(fn); }
+  addEv(list, e) { e.t = this.t; for (const x of list) x.ev.push(e); }
+  newRumor(kind, about, a2, loc, amt, origin, knowers, extra) {
+    const r = Object.assign({ id: this.rumors.length, kind, about, a2, loc, amt, t: this.t, origin }, extra || {});
+    this.rumors.push(r);
+    for (const k of knowers) if (k) this.give(k, r, null, 0, null);
+    return r;
+  }
+  give(k, r, from, hops, src) {
+    if (k.rum.has(r.id)) return false;
+    let c;
+    if (src) { c = Object.assign({}, src, { from, hops, via: src.from != null ? [...(src.via || []), src.from].slice(-2) : [], first: false }); }
+    else c = Object.assign({}, r, { from: null, hops: 0, via: [], first: true });
+    c.rt = this.t; k.rum.set(r.id, c);
+    if (k.id === this.culprit && this.live) {
+      if (c.about === k.id && ['asked', 'suspects', 'seen', 'met'].includes(c.kind)) this.addHeat(k, c.kind === 'suspects' ? 22 : 14);
+      if (c.kind === 'searched' && (c.loc === 'dairy' || c.loc === this.box.loc)) this.addHeat(k, 10);
+    }
+    return true;
+  }
+  buildDay(a, d) {
+    const R = this.R, r = ROUTINES[a.id], base = (d - 1) * DAY, j = () => R.int(-15, 15);
+    const wake = base + r.wake * 60 + j(), sleep = base + r.sleep * 60 + j();
+    const acts = [{ t0: base, t1: wake, dest: a.home, mode: 'sleep', prio: 0 }];
+    const ent = r.r.map(([hr, dest]) => [base + hr * 60 + j(), dest]);
+    for (let k = 0; k < ent.length; k++) {
+      const t0 = Math.max(ent[k][0], wake), t1 = k + 1 < ent.length ? ent[k + 1][0] : sleep;
+      let dest = ent[k][1];
+      if (dest === 'rounds') {
+        const stops = ['teastall', 'kirana', 'h7', 'h8', 'h0', 'h10'];
+        stops.forEach((s, i) => acts.push({ t0: t0 + i * 25, t1: Math.min(t1, t0 + i * 25 + 25), dest: s, mode: 'at', prio: 1 }));
+        continue;
+      }
+      if (dest === 'social') dest = a.d.pers === 'gossipy' ? 'teastall' : R.pick(SOCIAL);
+      if (dest === 'home') dest = a.home;
+      acts.push({ t0, t1, dest, mode: 'at', prio: 1 });
+    }
+    acts.push({ t0: sleep, t1: base + DAY, dest: a.home, mode: 'sleep', prio: 0 });
+    const ex = (this.extra[d] || {})[a.id]; if (ex) acts.push(...ex);
+    a.acts = acts;
+    // daily income
+    const INC = { [SEC]: 250, [MILK]: 180, [TEA]: 120, [FARM]: 90, [POT]: 60, [WEAVE]: 60, [PRIEST]: 100, [TEACH]: 300, [SARP]: 250, [SHOP]: 200, [TAILOR]: 90, [KID]: 0 };
+    a.money += INC[a.id];
+  }
+  actAt(a, t) {
+    let best = null;
+    for (const x of a.acts) if (t >= x.t0 && t < x.t1 && (!best || x.prio >= best.prio)) best = x;
+    return best ? { dest: best.dest, mode: best.mode } : { dest: a.home, mode: 'sleep' };
+  }
+  spot(id, dest) {
+    const L = LOCS[dest];
+    if (L.home === id) return { x: L.x, y: L.y + 26 };
+    if (L.home != null) return { x: L.x + 22, y: L.y + 30 };
+    if (L.offmap) return { x: L.x, y: L.y };
+    const ang = id * 2.399 + dest.length * 0.7, r = 26 + (id % 3) * 10;
+    return { x: L.x + Math.cos(ang) * r, y: L.y + Math.sin(ang) * r * 0.75 + 6 };
+  }
+  route(a, dest) {
+    const sp = this.spot(a.id, dest), L = LOCS[dest], C = LOCS.chowk;
+    if (dist(a.pos, L) < 290 || dist(a.pos, C) < 160 || dist(L, C) < 160) return [sp];
+    const cj = { x: C.x + ((a.id * 37) % 40) - 20, y: C.y + ((a.id * 53) % 40) - 20 };
+    return [cj, sp];
+  }
+  muddy(t) { return this.rain && t >= this.rain.t0 && t < T(3, 7, 0); }
+  onArrive(a) {
+    const t = this.t; a.arr.push({ t, loc: a.loc });
+    if (this.muddy(t) && !LOCS[a.loc].offmap) {
+      (this.prints[a.loc] ||= []).push({ who: a.id, t, rain: this.raining, shoe: a.shoe, size: a.size, toward: null });
+    }
+  }
+  onDepart(a, from, to) {
+    const pl = this.prints[from]; if (!pl) return;
+    for (let i = pl.length - 1; i >= 0; i--) if (pl[i].who === a.id && pl[i].toward == null && this.t - pl[i].t < 180) { pl[i].toward = to; break; }
+  }
+  stepAgent(a) {
+    const t = this.t;
+    if (!a.script && a.scripts.length && a.scripts[0].start <= t) { a.script = a.scripts.shift(); a.script.i = 0; }
+    let want;
+    if (a.script) {
+      const s = a.script.steps[a.script.i];
+      want = { dest: s.dest, mode: s.mode || 'at' };
+      if (a.loc === s.dest && !a.path.length) {
+        if (s.at == null) { s.at = t; if (s.onArrive) s.onArrive(a, s); }
+        if (t - s.at >= (s.stay || 0)) { a.script.i++; if (a.script.i >= a.script.steps.length) a.script = null; }
+      }
+    } else want = this.actAt(a, t);
+    if (want.dest !== a.dest) {
+      if (a.loc) this.onDepart(a, a.loc, want.dest);
+      a.dest = want.dest; a.path = this.route(a, want.dest); a.loc = null;
+    }
+    if (a.path.length) {
+      let rem = 55;
+      while (rem > 0 && a.path.length) {
+        const p = a.path[0], dx = p.x - a.pos.x, dy = p.y - a.pos.y, d = Math.hypot(dx, dy);
+        if (d <= rem) { a.pos.x = p.x; a.pos.y = p.y; a.path.shift(); rem -= d; } else { a.pos.x += dx / d * rem; a.pos.y += dy / d * rem; rem = 0; }
+      }
+      if (!a.path.length) { a.loc = a.dest; this.onArrive(a); }
+      a.mode = 'walk';
+      return;
+    }
+    a.loc = a.dest;
+    let m = want.mode;
+    if (m === 'at' && a.loc === a.home && this.dk > 0.5) m = 'window';
+    if (LOCS[a.loc].offmap) m = 'away';
+    a.mode = m;
+  }
+  step() {
+    const t = this.t;
+    if (t % DAY === 0) for (const a of this.P) this.buildDay(a, dayOf(t));
+    this.dk = darkness(t);
+    this.raining = !!(this.rain && t >= this.rain.t0 && t < this.rain.t1);
+    const hk = this.hooks[t]; if (hk) for (const fn of hk) fn();
+    for (const a of this.P) this.stepAgent(a);
+    if (t % 5 === 0) this.interactions();
+    if (this.dk > 0.5) this.sightings();
+    if (t < this.N) for (const a of this.P) {
+      this.lx[a.id][t] = a.pos.x; this.ly[a.id][t] = a.pos.y; this.lm[a.id][t] = MODES[a.mode];
+      this.ll[a.id][t] = a.loc ? LOC_IX[a.loc] : 255;
+    }
+    this.t++;
+  }
+  runUntil(t) { while (this.t < t && this.t < this.N - 1) this.step(); }
+  /* ---- social life ---- */
+  interactions() {
+    const groups = {};
+    for (const a of this.P) if (a.mode === 'at' && a.loc) (groups[a.loc] ||= []).push(a);
+    for (const loc in groups) {
+      const g = groups[loc]; if (g.length < 2) continue;
+      for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
+        if (!this.R.chance(0.06)) continue;
+        if (this.R.chance(.5)) this.interact(g[i], g[j], loc, g); else this.interact(g[j], g[i], loc, g);
+      }
+    }
+  }
+  interact(a, b, loc, g) {
+    const R = this.R, t = this.t, day = dayOf(t), P = this.P;
+    const wit = g.filter(x => x !== a && x !== b);
+    const kid = a.id === KID || b.id === KID;
+    const oab = a.op[b.id], oba = b.op[a.id];
+    const bump = (x, y, v) => { x.op[y.id] = clamp(x.op[y.id] + v, -100, 100); };
+    const debt = this.debts.find(d => !d.paid && ((d.c === a.id && d.d === b.id) || (d.c === b.id && d.d === a.id)));
+    if (debt && !kid && debt.lastDemand !== day && R.chance(.4)) {
+      const cr = P[debt.c], db = P[debt.d]; debt.lastDemand = day;
+      if (db.money > debt.amt + 600 && R.chance(.5)) {
+        db.money -= debt.amt; cr.money += debt.amt; debt.paid = true; bump(cr, db, 10);
+        this.addEv([cr, db], { type: 'repaid', a: db.id, b: cr.id, amt: debt.amt, loc }); return;
+      }
+      bump(db, cr, -12); bump(cr, db, -5); db.humil = (db.humil || 0) + 1;
+      this.addEv([cr, db, ...wit], { type: 'demand', a: cr.id, b: db.id, amt: debt.amt, loc });
+      this.newRumor('demand', db.id, cr.id, loc, debt.amt, wit.length ? wit[0].id : cr.id, [cr, db, ...wit]);
+      if (this.live && wit.length) this.whisper(`At ${LOCS[loc].name}: ${callName(cr.id)} loudly demands ${callName(db.id)} return ₹${debt.amt}.`, 'life');
+      return;
+    }
+    if (!kid && a.money < 350 && a.askDay !== day && oab > -5 && b.money > 1200 && R.chance(.5)) {
+      a.askDay = day; const amt = R.pick([500, 1000, 1500, 2000, 3000]);
+      if (oba > 20 && R.chance(.55)) {
+        b.money -= amt; a.money += amt; this.debts.push({ d: a.id, c: b.id, amt, paid: false }); bump(a, b, 10);
+        this.addEv([a, b], { type: 'lent', a: b.id, b: a.id, amt, loc });
+        this.newRumor('debt', a.id, b.id, loc, amt, b.id, [a, b]);
+      } else {
+        bump(a, b, -16); a.refused = (a.refused || 0) + 1;
+        this.addEv([a, b, ...wit], { type: 'refused', a: b.id, b: a.id, amt, loc });
+        this.newRumor('refused', a.id, b.id, loc, amt, b.id, [a, b, ...wit]);
+      }
+      return;
+    }
+    if (!kid && Math.min(oab, oba) < -25 && R.chance(.3)) {
+      bump(a, b, -10); bump(b, a, -10);
+      const topic = R.pick(['an old boundary wall', 'unpaid money', 'who said what at the last meeting', 'a stray buffalo in the crops', 'the fair committee']);
+      this.addEv([a, b, ...wit], { type: 'quarrel', a: a.id, b: b.id, loc, topic });
+      this.newRumor('quarrel', a.id, b.id, loc, 0, wit.length ? wit[0].id : a.id, [a, b, ...wit], { topic });
+      if (b.id === SEC) bump(a, b, -4);
+      if (this.live) this.whisper(`At ${LOCS[loc].name}: ${callName(a.id)} and ${callName(b.id)} are shouting about ${topic}.`, 'life');
+      return;
+    }
+    if (oab < 0 && oba < 0 && Math.max(oab, oba) > -45 && R.chance(.12)) {
+      bump(a, b, 15); bump(b, a, 15); this.addEv([a, b], { type: 'makeup', a: a.id, b: b.id, loc });
+      if (this.live) this.whisper(`At ${LOCS[loc].name}: ${callName(a.id)} and ${callName(b.id)} share a cup of chai and make up.`, 'life');
+      return;
+    }
+    if (!kid && a.id !== SEC && b.id !== SEC && a.op[SEC] < -30 && loc !== 'dairy' && R.chance(.25) && a.mutterDay !== day) {
+      a.mutterDay = day;
+      this.addEv([a, b, ...wit], { type: 'mutter', a: a.id, b: b.id, loc });
+      this.newRumor('jealous', a.id, SEC, loc, 0, b.id, [a, b, ...wit]);
+      return;
+    }
+    const seller = (loc === 'kirana' && (a.id === SHOP || b.id === SHOP)) ? P[SHOP] : (loc === 'teastall' && (a.id === TEA || b.id === TEA)) ? P[TEA] : null;
+    if (seller && R.chance(.5)) {
+      const buyer = seller === a ? b : a; const amt = R.int(10, 80);
+      if (buyer.money > amt) { buyer.money -= amt; seller.money += amt; bump(buyer, seller, 1); }
+      this.addEv([a, b], { type: 'bought', a: buyer.id, b: seller.id, amt, loc });
+      return;
+    }
+    bump(a, b, R.int(1, 3)); bump(b, a, R.int(1, 3));
+    this.addEv([a, b], { type: 'chat', a: a.id, b: b.id, loc });
+    this.gossip(a, b, loc); this.gossip(b, a, loc);
+  }
+  gossip(a, b, loc) {
+    const R = this.R;
+    if (!R.chance(a.gossip)) return;
+    const c = [...a.rum.values()].filter(c => !b.rum.has(c.id) && c.about !== b.id && !(a.id === this.culprit && c.about === a.id && MOTIVE_KINDS.has(c.kind)));
+    if (!c.length) return;
+    let tot = 0; const w = c.map(x => { const v = (JUICE[x.kind] || 1) * (this.t - x.rt < 600 ? 2 : 1); tot += v; return v; });
+    let r = R.next() * tot, pick = c[0];
+    for (let i = 0; i < c.length; i++) { r -= w[i]; if (r <= 0) { pick = c[i]; break; } }
+    const cp = Object.assign({}, pick);
+    if (R.chance(a.d.pers === 'gossipy' ? .35 : .18)) this.distort(cp);
+    if (this.give(b, this.rumors[pick.id], a.id, pick.hops + 1, cp) && this.live && WHISPER_KINDS.has(pick.kind)) {
+      const k = pick.id; this.shown[k] = (this.shown[k] || 0) + 1;
+      if (this.shown[k] <= 2) this.whisper(`At ${LOCS[loc] ? LOCS[loc].name : 'the lane'}: ${callName(a.id)} tells ${callName(b.id)} that ${rumorText(cp)}.`, pick.kind);
+    }
+  }
+  distort(c) {
+    const R = this.R;
+    if (c.amt && R.chance(.7)) { c.amt = Math.round(c.amt * R.pick([1.5, 2]) / 500) * 500; c.dist = true; return; }
+    if (c.kind === 'asked') { c.kind = 'suspects'; c.dist = true; return; }
+    if (c.kind === 'seen') { c.st = (c.st || c.t) + R.pick([-1, 1]) * R.int(30, 75); c.dist = true; return; }
+    if (c.kind === 'quarrel') { c.loc = R.pick(['teastall', 'chowk', 'kirana', 'temple']); c.dist = true; }
+  }
+  whisper(text, kind) { if (!this.live) return; this.whispers.push({ t: this.t, text, kind }); if (typeof onWhisper === 'function') onWhisper(); }
+  /* ---- seeing in the dark ---- */
+  litAt(pos) {
+    const n = this.P;
+    for (const id of ['chowk', 'dairy', 'temple']) { const L = LOCS[id]; if (Math.hypot(L.x - pos.x, L.y - pos.y) < L.lamp) return true; }
+    if (n.some(p => p.loc === 'teastall' && p.mode === 'at') && Math.hypot(LOCS.teastall.x - pos.x, LOCS.teastall.y - pos.y) < 100) return true;
+    for (const p of n) if (p.mode === 'window' && Math.hypot(p.d.home[0] - pos.x, p.d.home[1] - pos.y) < 55) return true;
+    return false;
+  }
+  nearestPlace(pos) {
+    let best = 'chowk', bd = 1e9;
+    for (const k of LOC_IDS) { const L = LOCS[k]; if (L.offmap) continue; const d = Math.hypot(L.x - pos.x, L.y - pos.y); if (d < bd) { bd = d; best = k; } }
+    return best;
+  }
+  sightings() {
+    const t = this.t, rain = this.raining;
+    const vis = this.P.filter(s => s.mode === 'walk' || s.mode === 'at');
+    if (!vis.length) return;
+    const obs = this.P.filter(o => o.mode === 'walk' || o.mode === 'at' || o.mode === 'window');
+    for (const s of vis) {
+      const lit = this.litAt(s.pos);
+      let place = null;
+      for (const o of obs) {
+        if (o === s) continue;
+        const d = dist(o.pos, s.pos);
+        let cr = lit ? 120 : 45, vr = lit ? 270 : 130;
+        if (rain) { cr *= .85; vr *= .85; }
+        if (o.mode === "window") { cr *= .9; vr *= .95; }
+        if (d > vr) continue;
+        place ||= this.nearestPlace(s.pos);
+        const clear = d <= cr, attire = clear || d <= vr * .85;
+        const last = o.lastSaw[s.id];
+        if (last && t - last.t1 <= 3 && last.place === place) { last.t1 = t; last.clear ||= clear; last.attire ||= attire; last.minD = Math.min(last.minD, d); }
+        else { const e = { kind: 'saw', s: s.id, t0: t, t1: t, place, clear, attire, lit, rain, minD: d }; o.mem.push(e); o.lastSaw[s.id] = e; }
+      }
+    }
+  }
+  /* ---- night summaries from the log ---- */
+  segs(id, t0, t1) {
+    const out = []; let cur = null;
+    for (let t = t0; t < t1; t++) {
+      const m = this.lm[id][t], l = this.ll[id][t];
+      const key = m === 3 ? 'walk' : m + ':' + l;
+      if (cur && cur.key === key) { cur.t1 = t + 1; continue; }
+      cur = { key, t0: t, t1: t + 1, act: MODE_NAMES[m], loc: m === 3 ? null : LOC_IDS[l] };
+      out.push(cur);
+    }
+    // fold walks into the following stop & merge sleep/window splits shorter than 4 min
+    const res = [];
+    for (let i = 0; i < out.length; i++) {
+      const s = out[i];
+      if (s.act === 'walk') { const nx = out[i + 1]; if (nx) nx.from = res.length ? res[res.length - 1].loc : null, nx.walkT = s.t0; continue; }
+      const prev = res[res.length - 1];
+      if (prev && prev.loc === s.loc && (prev.act === s.act || s.t1 - s.t0 < 4)) { prev.t1 = s.t1; continue; }
+      res.push({ t0: s.walkT != null ? s.walkT : s.t0, t1: s.t1, act: s.act, loc: s.loc });
+    }
+    return res;
+  }
+}
+/* ================= CRIME + TESTIMONY ================= */
+const N = i => callName(i);
+const pro = i => PEOPLE[i].sex === 'f' ? 'she' : 'he';
+const obj = i => PEOPLE[i].sex === 'f' ? 'her' : 'him';
+const LN = k => LOCS[k] ? LOCS[k].name : k;
+World.prototype.motiveScore = function (a) {
+  const owed = this.debts.filter(d => d.d === a.id && !d.paid).reduce((s, d) => s + d.amt, 0);
+  const press = Math.min(owed / (a.money + 400), 6);
+  return press * 12 + (a.refused || 0) * 10 + (a.humil || 0) * 8 + Math.max(0, -a.op[SEC]) * .5 + this.R.range(0, 5);
+};
+World.prototype.planCrime = function () {
+  const R = this.R, P = this.P;
+  const cands = P.filter(a => a.id !== SEC && a.id !== KID && a.id !== this.awayCand);
+  for (const a of P) a.motive = this.motiveScore(a);
+  cands.sort((x, y) => y.motive - x.motive);
+  const c = cands[0]; this.culprit = c.id; this.away = this.awayCand;
+  this.rain = { t0: T(2, 21, 30) + R.int(0, 30), t1: T(3, 3, 50) + R.int(0, 40) };
+  let best = null, bv = 39;
+  for (const f of cands) if (f !== c) { const v = Math.min(f.op[c.id], c.op[f.id]); if (v > bv) { bv = v; best = f; } }
+  if (best && R.chance(this.diff === 'easy' ? .5 : .7)) this.friend = best.id;
+  const opts = [['stepwell', 2], ['store', 2], ['haystack', 2], [c.home, 1.5]];
+  if (c.id === FARM) opts[2][1] += 3; if (c.id === PRIEST) opts[1][1] += 3; if (c.id === POT || c.id === WEAVE) opts[0][1] += 2;
+  let tot = opts.reduce((s, o) => s + o[1], 0), r = R.next() * tot, hide = opts[0][0];
+  for (const o of opts) { r -= o[1]; if (r <= 0) { hide = o[0]; break; } }
+  this.hide0 = hide;
+  const leave = T(2, 23, 50) + R.int(0, 80);
+  const dropP = this.diff === 'easy' ? .85 : .5;
+  c.scripts.push({
+    start: leave, steps: [
+      { dest: 'dairy', stay: R.int(6, 10), onArrive: (a) => {
+        this.theftT = this.t; this.box.loc = null; this.box.hist.push({ t: this.t, loc: 'carried' });
+        for (const o of this.P) if (o !== a && (o.mode === 'window' || o.mode === 'at' || o.mode === 'walk') && dist(o.pos, LOCS.dairy) < 330) o.mem.push({ kind: 'sound', t0: this.t, t1: this.t, place: 'dairy' });
+        if (R.chance(dropP)) (this.drops.dairy ||= []).push({ owner: a.id, t: this.t, item: a.item });
+      } },
+      { dest: hide, stay: R.int(5, 9), onArrive: () => { this.box.loc = hide; this.box.hist.push({ t: this.t, loc: hide }); this.hideT = this.t; } },
+      { dest: c.home, stay: 0 },
+    ]
+  });
+  // other people awake on night two
+  const honest = P.filter(x => x !== c && x.id !== TEA && x.id !== KID && x.id !== this.away && x.id !== this.friend);
+  const reasons = ['the roof was leaking', 'the thunder kept me up', 'I had a toothache', 'I was worrying about the fair', 'the buffalo was restless'];
+  for (const x of R.shuffle(honest.slice()).slice(0, R.int(2, 3))) {
+    const t0 = T(2, 22, 30) + R.int(0, 210); x.acts.push({ t0, t1: t0 + R.int(50, 140), dest: x.home, mode: 'at', prio: 3 }); x.nightWhy = R.pick(reasons);
+  }
+  // someone living near the dairy is always restless around the time of the theft
+  const nearD = honest.filter(x => !x.nightWhy).sort((x, y) => dist(LOCS[x.home], LOCS.dairy) - dist(LOCS[y.home], LOCS.dairy))[0];
+  if (nearD) { nearD.acts.push({ t0: leave - 25, t1: leave + 70, dest: nearD.home, mode: 'at', prio: 3 }); nearD.nightWhy = reasons[nearD.id % reasons.length]; }
+  // extend acts that cross midnight into the next day's plan
+  for (const x of P) for (const a of x.acts) if (a.prio === 3 && a.t1 > T(3, 0, 0)) this.addExtra(3, x.id, { t0: T(3, 0, 0), t1: a.t1, dest: a.dest, mode: a.mode, prio: 3 });
+  if (R.chance(.7)) { const s = T(2, 23, 30) + R.int(0, 60); P[KID].scripts.push({ start: s, steps: [{ dest: 'pond', stay: R.int(15, 30) }, { dest: P[KID].home, stay: 0 }] }); P[KID].nightOut = 'pond'; }
+  if (c.id !== FARM && R.chance(.7)) { const s = T(3, 0, 40) + R.int(0, 50); P[FARM].scripts.push({ start: s, steps: [{ dest: 'fields', stay: 20 }, { dest: P[FARM].home, stay: 0 }] }); P[FARM].nightOut = 'fields'; }
+  // who recognises whose things
+  this.itemKnow = {};
+  for (const o of P) { const ks = P.filter(k => k !== o && k.id !== KID).sort((x, y) => y.op[o.id] - x.op[o.id]).slice(0, 3).map(k => k.id); if (R.chance(.6)) ks.push(KID); this.itemKnow[o.id] = ks; }
+};
+World.prototype.morningAfter = function () {
+  const P = this.P, c = this.P[this.culprit];
+  for (const p of P) this.give(p, this.newRumor('theft', SEC, SEC, 'dairy', this.cashAmt, MILK, []), null, 0, null);
+  const night = this.segs(c.id, T(2, 20, 0), T(3, 7, 0));
+  const leaveSeg = night.find(s => s.t0 >= T(2, 23, 0) && s.loc !== c.home);
+  const bed = night.filter(s => s.loc === c.home && s.t0 < (leaveSeg ? leaveSeg.t0 : T(3, 0, 0)));
+  const bedT = bed.length ? bed[bed.length - 1].t0 : T(2, 21, 30);
+  const pre = night.filter(s => s.t1 <= bedT);
+  if (this.friend >= 0) {
+    const f = this.friend, end = Math.ceil(((this.hideT || T(3, 1, 0)) + 30) / 15) * 15;
+    const st = Math.max(bedT, T(2, 21, 15));
+    c.alibi = [...pre.filter(s => s.t1 <= st), { t0: st, t1: end, act: 'cards', loc: 'h' + f, with: f }, { t0: end + 10, t1: T(3, 6, 0), act: 'sleep', loc: c.home }];
+    P[f].cover = { t0: st, t1: end, who: c.id };
+  } else c.alibi = [...pre, { t0: bedT, t1: T(3, 6, 0), act: 'sleep', loc: c.home }];
+  // witnesses start talking about what they saw on the night of the theft
+  for (const o of P) {
+    if (o === c || o.id === this.friend) continue;
+    for (const e of o.mem) if (e.kind === 'saw' && e.attire && e.t0 > T(2, 22, 0) && e.t0 < T(3, 5, 0) && e.s !== o.id) {
+      this.newRumor('seen', e.clear ? e.s : -1, o.id, e.place, 0, o.id, [o], { st: e.t0 + o.timeErr, obs: o.id, clear: e.clear, shawl: P[e.s].shawl.k, build: P[e.s].d.build });
+    }
+  }
+};
+/* claims about one's own night */
+World.prototype.claimSegs = function (id) {
+  const p = this.P[id];
+  if (id === this.culprit) return p.alibi;
+  const r15 = t => Math.round(t / 15) * 15;
+  const s = this.segs(id, T(2, 20, 0), T(3, 7, 0)).map(x => ({ ...x, t0: r15(x.t0), t1: r15(x.t1) }));
+  if (!p.cover) return s;
+  const out = [], cv = p.cover;
+  for (const x of s) {
+    if (x.loc !== p.home || x.t1 <= cv.t0 || x.t0 >= cv.t1) { out.push(x); continue; }
+    if (x.t0 < cv.t0) out.push({ ...x, t1: cv.t0 });
+    out.push({ ...x, t0: Math.max(x.t0, cv.t0), t1: Math.min(x.t1, cv.t1), act: 'cards', with: cv.who });
+    if (x.t1 > cv.t1) out.push({ ...x, t0: cv.t1, act: 'sleep' });
+  }
+  return out;
+};
+function descOf(shawl, build) { return `${BUILDW[build]} in a ${shawl} shawl`; }
+function rumorText(c) {
+  const amt = c.amt ? `₹${c.amt.toLocaleString('en-IN')}` : '';
+  switch (c.kind) {
+    case 'debt': return `${N(c.about)} owes ${c.a2 === SEC ? 'the co-op' : N(c.a2)} ${amt}`;
+    case 'refused': return `${N(c.about)} begged ${N(c.a2)} for a loan of ${amt} and was turned away`;
+    case 'demand': return `${N(c.a2)} shouted at ${N(c.about)} at ${LN(c.loc)} to pay back ${amt}`;
+    case 'grudge': return `${N(c.about)} has hated Hasmukh-bhai ever since ${c.why}`;
+    case 'jealous': return `${N(c.about)} keeps muttering that Hasmukh-bhai lives like a raja on co-op money`;
+    case 'quarrel': return `${N(c.about)} and ${N(c.a2)} had a real shouting match at ${LN(c.loc)} about ${c.topic}`;
+    case 'cash': return `Hasmukh-bhai counted ${amt} of fair money into the cashbox at the meeting`;
+    case 'away': return `${N(c.about)} was away in Mehsana that night: took the evening bus and only came back in the morning`;
+    case 'theft': return `the cashbox was gone when Bhikhabhai reached the dairy at dawn, and the lock was broken`;
+    case 'seen': return `${N(c.obs)} saw ${c.clear && c.about >= 0 ? N(c.about) : 'someone, ' + descOf(c.shawl, c.build) + ','} near ${LN(c.loc)} ${approxTime(c.st)} on the night of the theft`;
+    case 'asked': return c.a2 === c.about ? `the constable questioned ${N(c.about)}` : `the constable was asking ${N(c.a2)} about ${N(c.about)}`;
+    case 'suspects': return `the constable thinks ${N(c.about)} took the cashbox!`;
+    case 'searched': return `the constable searched ${LN(c.loc)}`;
+    case 'found': return `the constable found the cashbox at ${LN(c.loc)}!`;
+    default: return 'something happened';
+  }
+}
+const VOICE = {
+  gossipy: { open: ['Arre, kem cho saheb! Sit, sit, have some chai.', 'Oh-ho, constable-saheb! Come, listen…', 'Kem cho! I was hoping you would come to me.'], close: ['…and you did not hear it from me!', 'The whole village knows, bhai.', 'Hai Ram, what times.'] },
+  grumpy: { open: ['Hmph. What now?', 'Ask quickly, I have work.', 'You again? Bolo.'], close: ['Now let me work.', "That's all.", 'Enough?'] },
+  nervous: { open: ['J-ji saheb? Me?', 'Oh! I… yes, ask, ask.', 'Kem cho, saheb… is something wrong?'], close: ["Please don't write my name.", 'I hope that helps… I think.', 'That is all, I swear.'] },
+  proud: { open: ["Kem cho, constable. You've come to the right person.", 'Of course. Ask.', 'Ah, finally someone sensible comes to me.'], close: ['I notice everything in this village.', 'Write that down properly.', 'Rangpur relies on people like me.'] },
+  curious: { open: ['Are you a real police? Do you have a gun?', 'Kem cho uncle! Is it about the money box?', 'I know things! Ask me!'], close: ['Can I see your badge now?', "Don't tell Ba I said so!", 'Am I a detective too now?'] },
+};
+function segText(w, id, s, R) {
+  const f = (t) => approxTime(t, R).replace(/^(around|about|maybe|near) /, '');
+  switch (s.act) {
+    case 'sleep': return R.pick([`I was fast asleep at home from ${f(s.t0)} till ${f(s.t1)}.`, `Sleeping, where else? I went to bed ${approxTime(s.t0, R)} and didn't stir till ${f(s.t1)}.`, `In my own bed, from ${f(s.t0)} until ${f(s.t1)}. The rain was loud.`]);
+    case 'window': return `I was at home but awake (${w.P[id].nightWhy || "I couldn't sleep"}), sitting by the window from ${f(s.t0)} till ${f(s.t1)}.`;
+    case 'cards': return id === w.culprit ? `I was at ${N(s.with)}'s house playing cards from ${f(s.t0)} till ${f(s.t1)}. Ask ${obj(s.with)}!` : `${N(s.with)} was at my house playing cards from ${f(s.t0)} till ${f(s.t1)}.`;
+    case 'away': return `I wasn't even in Rangpur! I'd gone to Mehsana on the evening bus.`;
+    default: return s.loc === w.P[id].home ? `I was at home from ${f(s.t0)} till ${f(s.t1)}.` : `I was at ${LN(s.loc)} from ${f(s.t0)} till ${f(s.t1)}.`;
+  }
+}
+/* -------- answers: each returns {lines, clues} -------- */
+function ansWhere(w, id, tq, R) {
+  const segs = w.claimSegs(id);
+  let i = segs.findIndex(s => tq >= s.t0 && tq < s.t1); if (i < 0) i = segs.reduce((b, s, k) => Math.abs(s.t0 - tq) < Math.abs(segs[b].t0 - tq) ? k : b, 0);
+  const pick = segs.slice(Math.max(0, i - 1), i + 2);
+  const lines = [`At ${approxTime(tq).replace(/^around /, '')}? ` + segText(w, id, segs[i], R)];
+  for (const s of pick) if (s !== segs[i]) lines.push((s.t0 < segs[i].t0 ? 'Before that, ' : 'After that, ') + segText(w, id, s, R).replace(/^(\S)(\S)/, (m, c, d) => (c === 'I' && d !== 'n' ? c : c.toLowerCase()) + d));
+  return { lines, clues: pick.map(s => ({ key: `claim:${id}:${s.t0}:${s.act}`, cat: 'testimony', type: 'claim', who: id, seg: { t0: s.t0, t1: s.t1, act: s.act, loc: s.loc, with: s.with }, text: `${N(id)} says: ${s.act === 'cards' ? (id === w.culprit ? `at ${N(s.with)}'s house playing cards` : `with ${N(s.with)} playing cards at home`) : s.act === 'sleep' ? 'asleep at home' : s.act === 'window' ? 'awake at home' : s.act === 'away' ? 'away in Mehsana' : 'at ' + LN(s.loc)} (${shortTime(s.t0)}–${shortTime(s.t1)})` })) };
+}
+function ansSaw(w, id, R) {
+  const p = w.P[id], lines = [], clues = [];
+  if (id === w.culprit) { lines.push(R.pick(["Nobody. I was asleep. Who goes out in such rain?", "See? What is there to see in the dark, saheb? I was sleeping.", "Nothing, nobody. I told you, I was " + (w.friend >= 0 ? `at ${N(w.friend)}'s` : 'asleep') + "."])); return { lines, clues }; }
+  if (p.cover) { lines.push(`§1Only ${N(p.cover.who)}. ${cap(pro(p.cover.who))} was at my place playing cards, till ${approxTime(p.cover.t1, R)}.`); clues.push({ key: `vouch:${id}`, cat: 'testimony', type: 'vouch', who: p.cover.who, src: id, text: `${N(id)} vouches: ${N(p.cover.who)} was playing cards at ${obj(id)} house until ${shortTime(p.cover.t1)}` }); }
+  const mem = p.mem.filter(e => (e.kind === 'saw' && e.attire || e.kind === 'sound') && e.t0 >= T(2, 21, 0) && e.t0 < T(3, 5, 30) && !(p.cover && e.s === p.cover.who));
+  mem.sort((a, b) => a.t0 - b.t0);
+  for (const e of mem.slice(0, 6)) {
+    const tr = e.t0 + p.timeErr, at = approxTime(tr, R), pl = LN(e.place);
+    if (e.kind === 'sound') { lines.push('§1' + R.pick([`I heard a clank from the dairy, like a lock giving way, ${at}.`, `${cap(at)} there was a metal sound from the dairy side. I thought it was the wind.`])); clues.push({ key: `sound:${id}`, cat: 'opportunity', type: 'sound', src: id, tRep: tr, text: `${N(id)} heard a lock-breaking clank at the dairy ${at}` }); continue; }
+    const s = w.P[e.s];
+    const light = e.lit ? R.pick(['in the lamp light', 'under the lantern']) : R.pick(['in the dark', 'through the rain']);
+    if (e.clear) lines.push('§1' + R.pick([`I saw ${N(e.s)} near ${pl}, ${at}, ${light}.`, `${cap(at)}, ${N(e.s)} went by near ${pl}. Clear as day, ${light}.`, `${N(e.s)}, near ${pl}, ${at}. I'm certain.`]));
+    else lines.push('§1' + R.pick([`Someone near ${pl}, ${at}: ${descOf(s.shawl.k, s.d.build)}. Couldn't see the face.`, `${cap(at)} there was ${descOf(s.shawl.k, s.d.build)} near ${pl}, ${light}. Who? I can't say.`]));
+    clues.push({ key: `saw:${id}:${e.s}:${e.t0}`, cat: 'opportunity', type: 'sighting', src: id, subj: e.clear ? e.s : null, desc: e.clear ? null : { shawl: s.shawl.k, build: s.d.build }, place: e.place, tRep: tr, clear: e.clear, rain: e.rain, text: `${N(id)} saw ${e.clear ? N(e.s) : descOf(s.shawl.k, s.d.build)} near ${pl} ~${shortTime(tr)}${e.rain ? ' (raining)' : ''}` });
+  }
+  if (!lines.length) lines.push(R.pick(['Nobody, saheb. I slept like a stone.', 'I saw nothing. The rain, the dark… I was asleep.', 'Nothing. Ask the ones who stay up late.']));
+  return { lines, clues };
+}
+function ansThink(w, id, about, R) {
+  const p = w.P[id]; let op = p.op[about];
+  if (id === w.culprit && about === SEC) op = 15;
+  const band = op >= 60 ? R.pick(['like family to me', 'a gem of a person']) : op >= 30 ? R.pick(['a good sort', 'decent, honest']) : op >= 5 ? R.pick(['fine, decent enough', 'alright']) : op >= -15 ? R.pick(["someone I don't have much to do with", 'neither here nor there']) : op >= -40 ? R.pick(["someone I can't stand", 'a headache']) : R.pick(['a snake', 'trouble, pure trouble']);
+  const lines = [`${N(about)}? ${cap(pro(about))} is ${band}.`], clues = [];
+  const evs = p.ev.filter(e => (e.a === about || e.b === about) && ['refused', 'demand', 'quarrel', 'lent', 'makeup', 'docked'].includes(e.type));
+  const e = evs[evs.length - 1];
+  if (e) {
+    const me = (x) => x === id;
+    const txt = e.type === 'refused' ? (me(e.b) ? `When I asked ${obj(about)} for ₹${e.amt}, ${pro(about)} turned me away.` : me(e.a) ? `${cap(pro(about))} came begging me for ₹${e.amt}. I said no.` : `I saw ${obj(about)} beg ${N(e.a === about ? e.b : e.a)} for money.`)
+      : e.type === 'demand' ? `I saw the shouting at ${LN(e.loc)} over ₹${e.amt}.` : e.type === 'quarrel' ? `We had words, about ${e.topic}.` : e.type === 'lent' ? `Money went between us, ₹${e.amt}.` : e.type === 'makeup' ? `We patched things up recently.` : `I was there when the co-op docked a payment.`;
+    lines.push(txt);
+  }
+  if (!(id === w.friend && about === w.culprit)) {
+    const mot = [...p.rum.values()].filter(c => c.about === about && MOTIVE_KINDS.has(c.kind));
+    if (mot.length && id !== about) {
+      const c = mot[Math.floor(R.next() * mot.length)];
+      const src = c.first ? 'I know it myself' : `${N(c.from)} told me`;
+      lines.push((c.first ? '§1' : '§2') + R.pick([`And between us (${src}): ${rumorText(c)}.`, `${cap(src)}: ${rumorText(c)}.`]));
+      clues.push({ key: `mot:${about}:${c.id}:${id}`, cat: 'motive', type: 'motive', about, kind: c.kind, src: id, first: c.first, text: `${c.first ? '(firsthand) ' : '(secondhand) '}${rumorText(c)}, says ${N(id)}` });
+    }
+  } else lines.push(`Whatever people say, ${pro(about)} would never steal. Never!`);
+  return { lines, clues };
+}
+function ansHeard(w, id, R) {
+  const p = w.P[id];
+  let rs = [...p.rum.values()].filter(c => c.about !== id && !p.told.has(c.id) && !(c.kind === 'seen' && c.obs === id) && !(c.kind === 'asked' && c.a2 === id) && !(id === w.culprit && MOTIVE_KINDS.has(c.kind) && c.about === id) && !(id === w.friend && c.about === w.culprit && MOTIVE_KINDS.has(c.kind)));
+  rs.sort((a, b) => (JUICE[b.kind] || 1) - (JUICE[a.kind] || 1) || b.rt - a.rt);
+  rs = rs.slice(0, 3);
+  const lines = [], clues = [];
+  for (const c of rs) {
+    p.told.add(c.id);
+    const lead = c.first ? R.pick(['I saw it with my own eyes:', 'I know this myself:']) : c.from === c.about ? `${N(c.from)} ${PEOPLE[c.from].sex === 'f' ? 'herself' : 'himself'} told me` : `${N(c.from)} told me${c.via.length ? ` (${pro(c.from)} had it from ${N(c.via[c.via.length - 1])})` : ''} that`;
+    lines.push(`${c.first ? '§1' : '§2'}${lead} ${rumorText(c)}.`);
+    const cat = MOTIVE_KINDS.has(c.kind) ? 'motive' : c.kind === 'seen' || c.kind === 'away' ? 'opportunity' : 'testimony';
+    clues.push({ key: `rum:${c.id}:${id}`, cat, type: c.kind === 'away' ? 'away' : MOTIVE_KINDS.has(c.kind) ? 'motive' : 'rumor', about: c.about, kind: c.kind, src: id, first: c.first, desc: c.kind === 'seen' && !c.clear ? { shawl: c.shawl, build: c.build } : null, subj: c.kind === 'seen' && c.clear ? c.about : null, text: `${c.first ? '(firsthand) ' : '(secondhand) '}${rumorText(c)}, says ${N(id)}` });
+  }
+  if (!lines.length) lines.push(R.pick(['Nothing new, saheb.', "I've told you everything I know.", 'Village talk, nothing more.']));
+  return { lines, clues };
+}
+function ansShow(w, id, cl, R) {
+  const p = w.P[id], lines = [], clues = [];
+  if (cl.type === 'footprint') {
+    const wear = w.P.filter(q => q.id !== KID && q.shoe === cl.shoe && q.size === cl.size && !(id === w.culprit && q.id === id) && q.id !== id).map(q => N(q.id));
+    lines.push(wear.length ? `${cap(cl.size)} ${cl.shoe}? ${wear.join(' and ')} ${wear.length > 1 ? 'wear' : 'wears'} those.` : `${cap(cl.size)} ${cl.shoe}… I can't think who.`);
+    if (id === w.culprit && p.shoe === cl.shoe && p.size === cl.size) lines.push('(Their eyes flick down to their own feet.)');
+  } else if (cl.type === 'item') {
+    const o = cl.owner;
+    if (id === o) lines.push(R.pick(['Not mine. Never seen it.', 'Wh-what? No. No idea whose that is.']), '(Their hand goes to a pocket, then away.)');
+    else if (id !== w.culprit && id !== w.friend && (w.itemKnow[o] || []).includes(id)) {
+      lines.push(R.pick([`Arre! That's ${N(o)}'s, I've seen ${obj(o)} with it a hundred times.`, `That's ${N(o)}'s. No doubt.`]));
+      clues.push({ key: `itemid:${o}`, cat: 'evidence', type: 'itemid', about: o, src: id, text: `${N(id)} identifies ${cl.item} as ${N(o)}'s` });
+    } else lines.push(R.pick(['Never seen it, saheb.', "Don't know whose that is."]));
+  } else if (cl.type === 'cashbox') lines.push(R.pick(['The cashbox! Thank god. Who put it there?', 'Hai Ram… so it was hidden right here in Rangpur.']));
+  else lines.push("I don't know what to tell you about that.");
+  return { lines, clues };
+}
+function doSearch(w, loc, R) {
+  const lines = [], clues = [];
+  const pr = (w.prints[loc] || []).filter(x => x.who !== KID || loc !== 'dairy');
+  const seen = new Set();
+  for (const x of pr) {
+    const k = x.shoe + x.size + x.rain; if (seen.has(k)) continue; seen.add(k);
+    const tw = x.toward ? (LOCS[x.toward].home != null ? ' leading off toward the houses on the ' + (LOCS[x.toward].x < LOCS[loc].x ? 'west' : 'east') + ' side' : ` leading off toward ${LN(x.toward)}`) : '';
+    lines.push(`Muddy footprints: ${x.size} ${x.shoe}, ${x.rain ? 'half-washed by the rain, so made while it was still raining' : 'sharp-edged, made after the rain stopped'}${tw ? ',' + tw : ''}.`);
+    clues.push({ key: `fp:${loc}:${k}`, cat: 'evidence', type: 'footprint', loc, shoe: x.shoe, size: x.size, rain: x.rain, toward: x.toward, text: `${x.size} ${x.shoe} prints at ${LN(loc)} (${x.rain ? 'made in the rain' : 'after the rain'})${x.toward ? ', heading to ' + LN(x.toward) : ''}` });
+  }
+  for (const d of (w.drops[loc] || [])) { lines.push(`Half-buried in the mud: ${d.item}.`); clues.push({ key: `item:${loc}`, cat: 'evidence', type: 'item', loc, owner: d.owner, item: d.item, text: `Found ${d.item} at ${LN(loc)}` }); }
+  if (w.box.loc === loc && !w.box.found) { w.box.found = true; lines.push(`THE CASHBOX! Stuffed ${loc === 'haystack' ? 'deep inside the haystack' : loc === 'stepwell' ? 'in a niche on the third landing of the step-well' : loc === 'store' ? 'behind sacks of ghee lamps' : 'under the grain bin'}. The lock is broken, the money still inside.`); clues.push({ key: 'box', cat: 'evidence', type: 'cashbox', loc, text: `Cashbox found at ${LN(loc)}` }); }
+  if (!lines.length) lines.push(R.pick(['Nothing out of place.', 'You look carefully. Nothing here.', 'Just the usual dust and dung.']));
+  return { lines, clues };
+}
+/* ================= RENDER: painted village ================= */
+let STATIC = null;
+function blob(g, x, y, r, col, n, R) { g.fillStyle = col; for (let i = 0; i < n; i++) { g.beginPath(); g.arc(x + R.range(-r, r), y + R.range(-r, r) * .8, R.range(r * .25, r * .6), 0, 7); g.fill(); } }
+function roofHouse(g, x, y, w, hh, roof, R) {
+  g.fillStyle = 'rgba(40,20,5,.28)'; g.fillRect(x - w / 2 + 6, y - hh / 2 + 7, w, hh);
+  g.fillStyle = '#e9dcc0'; g.fillRect(x - w / 2, y - hh / 2, w, hh);
+  g.fillStyle = roof; g.fillRect(x - w / 2 + 3, y - hh / 2 + 3, w - 6, hh - 6);
+  g.strokeStyle = 'rgba(60,20,5,.35)'; g.lineWidth = 1.5;
+  for (let yy = y - hh / 2 + 7; yy < y + hh / 2 - 3; yy += 6) { g.beginPath(); g.moveTo(x - w / 2 + 4, yy); g.lineTo(x + w / 2 - 4, yy); g.stroke(); }
+  g.strokeStyle = 'rgba(255,220,180,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - w / 2 + 4, y); g.lineTo(x + w / 2 - 4, y); g.stroke();
+}
+function buildStatic() {
+  const c = document.createElement('canvas'); c.width = WW; c.height = WH; const g = c.getContext('2d'); const R = new RNG(7);
+  const grd = g.createRadialGradient(800, 500, 100, 800, 500, 900); grd.addColorStop(0, '#d9b47a'); grd.addColorStop(1, '#b98d55'); g.fillStyle = grd; g.fillRect(0, 0, WW, WH);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R.pick(['90,60,30', '120,140,60', '255,230,180'])},${R.range(.04, .12)})`; g.beginPath(); g.arc(R.range(0, WW), R.range(0, WH), R.range(2, 14), 0, 7); g.fill(); }
+  // fields
+  const field = (x, y, w, hh, col, ang) => { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = col; g.fillRect(-w / 2, -hh / 2, w, hh); g.strokeStyle = 'rgba(60,80,20,.35)'; g.lineWidth = 3; for (let k = -w / 2 + 8; k < w / 2; k += 12) { g.beginPath(); g.moveTo(k, -hh / 2 + 4); g.lineTo(k, hh / 2 - 4); g.stroke(); } g.restore(); };
+  field(1390, 190, 260, 150, '#8fae4c', .05); field(1520, 120, 150, 120, '#c9b25a', -.04); field(1530, 290, 120, 110, '#7f9e45', .03);
+  field(90, 360, 160, 230, '#9bb552', -.03); field(110, 120, 190, 170, '#c6b15e', .06); field(1500, 950, 200, 90, '#8fae4c', 0);
+  // pond
+  g.fillStyle = '#5d7d4a'; g.beginPath(); g.ellipse(1330, 840, 150, 100, .2, 0, 7); g.fill();
+  const pg = g.createRadialGradient(1320, 830, 10, 1330, 840, 140); pg.addColorStop(0, '#6fb3c8'); pg.addColorStop(1, '#2f6f86'); g.fillStyle = pg; g.beginPath(); g.ellipse(1330, 840, 135, 88, .2, 0, 7); g.fill();
+  for (let i = 0; i < 9; i++) { g.fillStyle = '#4f8f3f'; g.beginPath(); g.arc(1260 + R.range(0, 140), 800 + R.range(0, 80), R.range(6, 10), 0, 6); g.fill(); }
+  // lanes
+  g.lineCap = 'round';
+  const lane = (a, b) => { g.strokeStyle = 'rgba(120,80,40,.35)'; g.lineWidth = 30; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.strokeStyle = '#e4c993'; g.lineWidth = 22; g.stroke(); };
+  for (const k of LOC_IDS) if (k !== 'chowk') { const L = LOCS[k]; if (dist(L, LOCS.chowk) >= 160) lane(LOCS.chowk, L); }
+  for (const a of LOC_IDS) for (const b of LOC_IDS) if (a < b && dist(LOCS[a], LOCS[b]) < 290) lane(LOCS[a], LOCS[b]);
+  // chowk
+  g.fillStyle = '#e8d3a2'; g.beginPath(); g.arc(800, 500, 110, 0, 7); g.fill(); g.strokeStyle = '#c8a86c'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = '#c9b089'; g.beginPath(); g.arc(800, 500, 46, 0, 7); g.fill(); // otla platform
+  // step-well
+  for (let i = 0; i < 7; i++) { const s = 70 - i * 9; g.fillStyle = `hsl(35,30%,${62 - i * 7}%)`; g.fillRect(290 - s, 515 - s * .7, s * 2, s * 1.4); }
+  g.fillStyle = '#244a52'; g.fillRect(290 - 10, 515 - 7, 20, 14);
+  // temple + storeroom
+  roofHouse(g, 455, 200, 60, 48, '#9b6b3c', R);
+  g.fillStyle = 'rgba(40,20,5,.3)'; g.fillRect(522, 200, 96, 96);
+  for (let i = 0; i < 5; i++) { const s = 46 - i * 9; g.fillStyle = i % 2 ? '#f3e6cf' : '#e8c48a'; g.save(); g.translate(565, 240); g.rotate(i * .39); g.fillRect(-s, -s, s * 2, s * 2); g.restore(); }
+  g.fillStyle = '#e2581d'; g.beginPath(); g.moveTo(565, 240); g.lineTo(600, 210); g.lineTo(565, 222); g.fill();
+  // dairy
+  g.fillStyle = 'rgba(40,20,5,.3)'; g.fillRect(1018, 293, 120, 80); g.fillStyle = '#f1ede2'; g.fillRect(1010, 285, 120, 80); g.fillStyle = '#8aa0b5'; g.fillRect(1016, 291, 108, 68);
+  g.fillStyle = '#2d5d9a'; g.fillRect(1060, 357, 22, 10);
+  for (let i = 0; i < 4; i++) { g.fillStyle = '#c9ccd0'; g.beginPath(); g.arc(1140 + (i % 2) * 14, 300 + Math.floor(i / 2) * 16, 6, 0, 7); g.fill(); }
+  // tea stall
+  g.fillStyle = 'rgba(40,20,5,.3)'; g.fillRect(906, 572, 66, 44);
+  for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#d84a2b' : '#f3e2b8'; g.fillRect(900 + i * 11, 566, 11, 42); }
+  g.fillStyle = '#7a5230'; g.fillRect(900, 616, 66, 7);
+  // kirana, school
+  roofHouse(g, 680, 625, 80, 50, '#b0603a', R); g.fillStyle = '#d8a24a'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(650 + i * 14, 660, 6, 0, 7); g.fill(); }
+  roofHouse(g, 1165, 665, 140, 56, '#9e4f2f', R); g.fillStyle = '#d7c49a'; g.fillRect(1100, 700, 130, 40);
+  // kiln
+  g.fillStyle = '#7a4a2a'; g.beginPath(); g.arc(185, 735, 30, 0, 7); g.fill(); g.fillStyle = '#3a2416'; g.beginPath(); g.arc(185, 735, 14, 0, 7); g.fill();
+  for (let i = 0; i < 8; i++) { g.fillStyle = '#b8643a'; g.beginPath(); g.arc(225 + (i % 4) * 14, 715 + Math.floor(i / 4) * 16, 6, 0, 7); g.fill(); }
+  // haystack
+  for (let i = 0; i < 3; i++) { const x = 1195 + i * 26, y = 112 + (i % 2) * 10; g.fillStyle = 'rgba(40,20,5,.25)'; g.beginPath(); g.arc(x + 5, y + 6, 22, 0, 7); g.fill(); g.fillStyle = '#e1b850'; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); g.strokeStyle = '#b28a2c'; g.lineWidth = 1.5; for (let k = 0; k < 8; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(k) * 20, y + Math.sin(k) * 20); g.stroke(); } }
+  // houses
+  const roofs = ['#b5552e', '#a84a2a', '#c0643a', '#9e4a2c'];
+  PEOPLE.forEach((p, i) => roofHouse(g, p.home[0], p.home[1] - 6, i === SARP ? 76 : 56, i === SARP ? 52 : 42, roofs[i % 4], R));
+  // trees
+  const tree = (x, y, r) => { g.fillStyle = 'rgba(30,40,10,.3)'; g.beginPath(); g.arc(x + 8, y + 8, r, 0, 7); g.fill(); blob(g, x, y, r, '#4e7a32', 9, R); blob(g, x - 3, y - 3, r * .8, '#6b9a42', 6, R); };
+  for (let i = 0; i < 26; i++) { const x = R.range(30, WW - 30), y = R.range(30, WH - 30); if (LOC_IDS.some(k => dist(LOCS[k], { x, y }) < 110)) continue; tree(x, y, R.range(18, 30)); }
+  // banyan
+  g.fillStyle = 'rgba(20,30,5,.35)'; g.beginPath(); g.arc(815, 512, 92, 0, 7); g.fill();
+  blob(g, 800, 500, 80, '#3f6a2a', 26, R); blob(g, 795, 492, 64, '#55843a', 20, R); blob(g, 790, 485, 40, '#6f9e4a', 12, R);
+  g.fillStyle = '#6b4a2a'; g.beginPath(); g.arc(800, 500, 9, 0, 7); g.fill();
+  // labels
+  g.font = 'bold 17px Georgia'; g.textAlign = 'center';
+  const lab = (k, dy) => { const L = LOCS[k]; const s = L.name.replace(/^the /, ''); g.lineWidth = 4; g.strokeStyle = 'rgba(255,240,210,.85)'; g.strokeText(cap(s), L.x, L.y + dy); g.fillStyle = '#4a2a12'; g.fillText(cap(s), L.x, L.y + dy); };
+  lab('dairy', -58); lab('temple', -58); lab('store', -32); lab('stepwell', 70); lab('teastall', -40); lab('kirana', -34); lab('school', -38); lab('pond', 0); lab('fields', -82); lab('haystack', -30); lab('kiln', 48);
+  g.font = '13px Georgia'; PEOPLE.forEach((p, i) => { const L = LOCS['h' + i]; g.lineWidth = 3; g.strokeStyle = 'rgba(255,240,210,.8)'; g.strokeText(L.name, L.x, L.y - 30); g.fillStyle = '#5a3a1a'; g.fillText(L.name, L.x, L.y - 30); });
+  STATIC = c;
+}
+const LIGHT = document.createElement('canvas'); LIGHT.width = WW / 2; LIGHT.height = WH / 2;
+const RAIN = Array.from({ length: 260 }, (_, i) => ({ x: Math.random() * WW, y: Math.random() * WH, v: 9 + Math.random() * 6 }));
+function drawVillager(g, p, x, y, sc, hi, tm) {
+  const r = (p.build === 'child' ? 7 : p.build === 'tall' ? 10 : p.build === 'short' ? 8 : 9) * sc;
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(x + 3, y + r * 1.4, r * 1.2, r * .5, 0, 0, 7); g.fill();
+  if (hi) { g.strokeStyle = hi; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r * 2.1, 0, 7); g.stroke(); }
+  g.fillStyle = p.shawlC || '#888'; g.beginPath(); g.ellipse(x, y + r * .3, r * 1.25, r * 1.05, 0, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = p.skin; g.beginPath(); g.arc(x, y - r * .25, r * .62, 0, 7); g.fill();
+  g.fillStyle = p.sex === 'f' ? '#1d1410' : p.id === PRIEST ? '#e9e2d0' : '#2a1a10'; g.beginPath(); g.arc(x, y - r * .4, r * .55, Math.PI * 1.05, Math.PI * 1.95); g.fill();
+}
+function drawWorld(g, w, opts) {
+  const t = opts.t, dk = darkness(t);
+  g.drawImage(STATIC, 0, 0);
+  // villagers
+  const pos = opts.pos;
+  for (const p of w.P) {
+    const s = pos(p.id); if (!s || !s.show) continue;
+    const hi = opts.highlight && opts.highlight[p.id];
+    drawVillager(g, { ...p.d, id: p.id, shawlC: p.shawl.c }, s.x, s.y, 1.25, hi, t);
+  }
+  // night overlay with light pools
+  if (dk > 0.02) {
+    const L = LIGHT.getContext('2d'); L.globalCompositeOperation = 'source-over'; L.clearRect(0, 0, LIGHT.width, LIGHT.height);
+    L.fillStyle = `rgba(12,16,42,${0.72 * dk})`; L.fillRect(0, 0, LIGHT.width, LIGHT.height);
+    L.globalCompositeOperation = 'destination-out';
+    const hole = (x, y, r, a) => { const gr = L.createRadialGradient(x / 2, y / 2, 0, x / 2, y / 2, r / 2); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); L.fillStyle = gr; L.beginPath(); L.arc(x / 2, y / 2, r / 2, 0, 7); L.fill(); };
+    const lamps = [['chowk', 150], ['dairy', 110], ['temple', 90]];
+    for (const [k, r] of lamps) hole(LOCS[k].x, LOCS[k].y, r * 1.3, .85);
+    if (opts.teaOpen) hole(LOCS.teastall.x, LOCS.teastall.y, 130, .85);
+    for (const id of opts.windows || []) hole(PEOPLE[id].home[0], PEOPLE[id].home[1], 90, .8);
+    g.drawImage(LIGHT, 0, 0, WW, WH);
+    g.globalCompositeOperation = 'lighter';
+    const glow = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,190,90,${a})`); gr.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    for (const [k, r] of lamps) glow(LOCS[k].x, LOCS[k].y, r * .7, .35 * dk);
+    if (opts.teaOpen) glow(LOCS.teastall.x, LOCS.teastall.y, 70, .35 * dk);
+    for (const id of opts.windows || []) { const [x, y] = PEOPLE[id].home; glow(x, y - 6, 45, .45 * dk); }
+    g.globalCompositeOperation = 'source-over';
+    for (const id of opts.windows || []) { const [x, y] = PEOPLE[id].home; g.fillStyle = `rgba(255,214,120,${dk})`; g.fillRect(x - 14, y + 10, 8, 6); g.fillRect(x + 6, y + 10, 8, 6); }
+    for (const [k] of lamps) { g.fillStyle = `rgba(255,230,150,${dk})`; g.beginPath(); g.arc(LOCS[k].x + 30, LOCS[k].y + 30, 4, 0, 7); g.fill(); }
+  }
+  if (opts.rain) {
+    g.strokeStyle = 'rgba(190,210,255,.45)'; g.lineWidth = 1.4; g.beginPath();
+    for (const d of RAIN) { d.y += d.v; d.x -= 2; if (d.y > WH) { d.y = -20; d.x = Math.random() * WW; } if (d.x < 0) d.x = WW; g.moveTo(d.x, d.y); g.lineTo(d.x - 3, d.y - 14); }
+    g.stroke();
+  }
+  // names
+  g.font = 'bold 15px "Segoe UI",sans-serif'; g.textAlign = 'center';
+  const placed = [];
+  const list = w.P.map(p => ({ p, s: pos(p.id) })).filter(o => o.s && o.s.show).sort((a, b) => a.s.y - b.s.y || a.s.x - b.s.x);
+  for (const { p, s } of list) {
+    const tw = g.measureText(p.d.short).width + 6, th = 17;
+    let ly = s.y + 30, lx = s.x;
+    const hit = (x, y) => placed.some(r => Math.abs(r.x - x) < (r.w + tw) / 2 && Math.abs(r.y - y) < th);
+    const tries = [[0, 30], [0, 47], [0, -24], [0, 64], [0, -41], [tw * .6, 30], [-tw * .6, 30], [0, 81]];
+    for (const [dx, dy] of tries) { if (!hit(s.x + dx, s.y + dy)) { lx = s.x + dx; ly = s.y + dy; break; } }
+    placed.push({ x: lx, y: ly, w: tw });
+    if (Math.abs(ly - (s.y + 30)) > 1 || lx !== s.x) { g.strokeStyle = 'rgba(255,240,210,.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(s.x, s.y + 10); g.lineTo(lx, ly - 12); g.stroke(); }
+    g.lineWidth = 4; g.strokeStyle = 'rgba(30,15,5,.85)'; g.strokeText(p.d.short, lx, ly); g.fillStyle = '#fff3d6'; g.fillText(p.d.short, lx, ly);
+  }
+}
+/* ================= GAME + UI ================= */
+const START = T(3, 8, 0), NIGHT0 = T(2, 20, 0), NIGHT1 = T(3, 6, 30);
+let G = null, speed = 1, tab = 'vill', replay = null, lastFrame = 0;
+const cv = $('#map'), ctx = cv.getContext('2d');
+const qs = new URLSearchParams(location.search);
+const SEED = parseInt(qs.get('seed') || '42', 10) || 42;
+$('#seedIn').value = SEED; $('#diffIn').value = qs.get('diff') === 'hard' ? 'hard' : 'easy';
+function onWhisper() { if (tab === 'whis') renderSide(); }
+function newGame(seed, diff) {
+  const w = new World(seed, diff);
+  w.runUntil(START); w.live = true;
+  G = { w, seed, diff, t: START, q: {}, searches: 3, clues: [], keys: new Set(), qTotal: 0, sTotal: 0, log: {}, over: false, ended: false };
+  w.whispers.push({ t: START, text: `You arrive in Rangpur. The co-op cashbox, holding ₹${w.cashAmt.toLocaleString('en-IN')} for the fair, vanished overnight. Bhikhabhai found the dairy lock broken at dawn.`, kind: 'life' });
+  $('#hSeed').textContent = `Seed ${seed} · ${diff}`;
+  renderSide(); hud();
+}
+const day = () => dayOf(G.t) - 2;
+function hud() {
+  $('#hDay').textContent = `Day ${Math.min(3, day())} of 3`; $('#hClock').textContent = clockStr(G.t);
+  $('#hSearch').textContent = `Searches left: ${G.searches}`; $('#bSpeed').textContent = speed ? `▶ ${speed}×` : '❚❚ paused';
+}
+function advance(min) {
+  G.t += min;
+  const endT = T(dayOf(G.t), 20, 0);
+  if (hourOf(G.t) >= 20) { G.t = Math.min(G.t, endT); G.w.runUntil(G.t); toast('Evening falls. Rest till morning to continue.'); if (day() >= 3) return forceAccuse(); }
+  G.w.runUntil(G.t); hud();
+}
+function rest() {
+  if (day() >= 3) return forceAccuse();
+  const target = T(dayOf(G.t) + 1, 8, 0);
+  G.w.runUntil(target); G.t = target; G.searches = 3; hud(); renderSide();
+  toast(`Morning of day ${day()}. ${day() === 3 ? 'Last day! The fair committee wants a name by evening.' : ''}`);
+}
+function forceAccuse() { if (G.over) return; toast('The village gathers under the banyan. You must name the thief.'); openAccuse(true); }
+let toastT = 0;
+function toast(s) { const e = $('#toast'); e.textContent = s; e.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', 4200); }
+function pin(cl) { for (const c of cl) { if (G.keys.has(c.key)) continue; G.keys.add(c.key); c.n = G.clues.length + 1; c.day = day(); G.clues.push(c); } }
+/* ---- side panel ---- */
+function renderSide() {
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const p = $('#pane'); p.innerHTML = '';
+  if (!G) return;
+  if (tab === 'vill') {
+    for (const v of G.w.P) {
+      const used = G.q[v.id + ':' + day()] || 0;
+      p.append(h('div', { class: 'vrow', onclick: () => openQ(v.id) }, h('div', { class: 'dot', style: `background:${v.shawl.c}` }),
+        h('div', { style: 'flex:1' }, h('b', null, v.d.name), ' ', h('span', { class: 'small' }, v.d.role), h('div', { class: 'small' }, `${v.shawl.k} shawl · ${v.size} ${v.shoe} · ${v.mode === 'sleep' ? 'asleep' : v.mode === 'away' ? 'away' : v.loc ? 'at ' + LN(v.loc) : 'walking'}`)),
+        h('span', { class: 'small' }, `${5 - used}/5`)));
+    }
+  } else if (tab === 'whis') {
+    for (const x of G.w.whispers.slice().reverse()) p.append(h('div', { class: 'wh' }, h('b', null, `Day ${dayOf(x.t) - 2} · ${clockStr(x.t)}`), ' ', x.text));
+  } else {
+    p.append(h('button', { onclick: openNote, style: 'width:100%;margin-bottom:8px' }, 'Open full notebook & timeline'));
+    for (const c of G.clues.slice().reverse()) p.append(h('div', { class: 'clue ' + c.cat }, `#${c.n} `, c.text));
+    if (!G.clues.length) p.append(h('p', { class: 'small' }, 'No clues yet. Question villagers and search places.'));
+  }
+}
+$$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderSide(); });
+/* ---- questioning ---- */
+let curV = -1;
+function openQ(id) {
+  if (G.over) return; curV = id; const v = G.w.P[id];
+  const key = id + ':' + day(); const used = G.q[key] || 0;
+  const log = G.log[id] ||= [];
+  if (!log.length) log.push({ a: [new RNG(hashSeed(G.seed, id, 'o')).pick(VOICE[v.d.pers].open)] });
+  const times = []; for (let t = T(2, 21, 0); t <= T(3, 5, 0); t += 60) times.push(t);
+  const others = G.w.P.filter(x => x.id !== id);
+  const ev = G.clues.filter(c => ['footprint', 'item', 'cashbox'].includes(c.type));
+  const selT = h('select', null, times.map(t => h('option', { value: t }, shortTime(t))));
+  const selP = h('select', null, others.map(x => h('option', { value: x.id }, x.d.short)));
+  const selE = h('select', null, ev.length ? ev.map(c => h('option', { value: c.key }, c.text.slice(0, 60))) : h('option', null, '(no evidence yet)'));
+  const dis = used >= 5;
+  const B = (label, fn, d) => h('button', { onclick: fn, disabled: dis || d }, label);
+  $('#cQ').innerHTML = '';
+  $('#cQ').append(h('button', { class: 'x ghost', onclick: closeQ }, '✕'),
+    h('div', { style: 'display:flex;gap:16px;align-items:center' }, h('canvas', { id: 'portrait', width: 90, height: 90 }),
+      h('div', null, h('h2', null, v.d.name), h('div', null, `${cap(v.d.role)} · ${v.d.pers} · ${v.shawl.k} shawl · wears ${v.size} ${v.shoe}`), h('div', { class: 'small' }, `${5 - used} of 5 questions left today`))),
+    h('div', { class: 'qgrid', style: 'margin-top:12px' },
+      h('div', { class: 'qbtns' },
+        h('div', { class: 'small' }, 'On the night of the theft…'),
+        h('div', { class: 'row' }, B('Where were you at', () => ask('where', +selT.value)), selT),
+        B('Who did you see that night?', () => ask('saw')),
+        h('div', { class: 'row' }, B('What do you think of', () => ask('think', +selP.value)), selP),
+        B('Heard anything?', () => ask('heard')),
+        h('div', { class: 'row' }, B('Show them', () => ask('show', selE.value), !ev.length), selE),
+        h('button', { class: 'ghost', onclick: () => showDiary(id) }, `Read ${v.d.short}'s diary`)),
+      h('div', { class: 'log', id: 'qlog' }, log.map(e => [e.q ? h('div', { class: 'q' }, e.q) : null, ...e.a.map(ansLine), e.pins && e.pins.length ? h('div', null, ...e.pins.map(n => h('span', { class: 'pin' }, `📌 clue #${n}`))) : null]))));
+  $('#mQ').classList.add('on'); drawPortrait($('#portrait'), v); const L = $('#qlog'); L.scrollTop = L.scrollHeight;
+}
+function ansLine(s) {
+  s = String(s);
+  const tag = s.startsWith('§1') ? h('span', { class: 'tag first' }, 'FIRSTHAND') : s.startsWith('§2') ? h('span', { class: 'tag second' }, 'SECONDHAND') : null;
+  return h('div', { class: 'a' }, tag, tag ? ' ' : null, tag ? s.slice(2) : s);
+}
+function closeQ() { $('#mQ').classList.remove('on'); renderSide(); }
+function ask(kind, arg) {
+  const w = G.w, id = curV, key = id + ':' + day();
+  if ((G.q[key] || 0) >= 5) return;
+  G.q[key] = (G.q[key] || 0) + 1; G.qTotal++;
+  const R = new RNG(hashSeed(G.seed, id, kind, arg, G.qTotal));
+  let res, q;
+  if (kind === 'where') { q = `Where were you at ${shortTime(arg)} that night?`; res = ansWhere(w, id, arg, R); }
+  else if (kind === 'saw') { q = 'Who did you see that night?'; res = ansSaw(w, id, R); }
+  else if (kind === 'think') { q = `What do you think of ${N(arg)}?`; res = ansThink(w, id, arg, R); }
+  else if (kind === 'heard') { q = 'Heard anything?'; res = ansHeard(w, id, R); }
+  else { const c = G.clues.find(c => c.key === arg); q = `(You show them: ${c.text})`; res = ansShow(w, id, c, R); }
+  if (R.chance(.35)) res.lines.push(R.pick(VOICE[w.P[id].d.pers].close));
+  const before = G.clues.length; pin(res.clues);
+  const pins = G.clues.slice(before).map(c => c.n);
+  G.log[id].push({ q, a: res.lines, pins });
+  // village gossip about the questioning
+  const v = w.P[id];
+  const about = kind === 'think' ? arg : id;
+  const near = w.P.filter(x => x !== v && x.loc && x.loc === v.loc && x.mode === 'at');
+  const old = w.rumors.find(r => r.kind === 'asked' && r.about === about && r.a2 === id);
+  if (old) for (const k of [v, ...near]) w.give(k, old, null, 0, null); else w.newRumor('asked', about, id, v.loc || 'chowk', 0, id, [v, ...near]);
+  if (id === w.culprit) w.addHeat && w.addHeat(v, kind === 'show' ? 20 : 6);
+  advance(10); openQ(id);
+}
+function showDiary(id) {
+  const w = G.w, v = w.P[id], R = new RNG(hashSeed(G.seed, id, 'diary'));
+  const days = [];
+  for (let d = 1; d < dayOf(G.t); d++) {
+    const ev = v.ev.filter(e => dayOf(e.t) === d && e.type !== 'chat' && e.type !== 'bought');
+    const chats = v.ev.filter(e => dayOf(e.t) === d && e.type === 'chat');
+    const lines = [];
+    const places = [...new Set(v.arr.filter(a => dayOf(a.t) === d && a.loc !== v.home).map(a => LN(a.loc)))].slice(0, 4);
+    if (places.length) lines.push(`Went to ${places.join(', ')}.`);
+    const friends = [...new Set(chats.map(e => e.a === id ? e.b : e.a))].slice(0, 3);
+    if (friends.length) lines.push(`Talked with ${friends.map(N).join(', ')}.`);
+    for (const e of ev.slice(0, 5)) {
+      const o = e.a === id ? e.b : e.a;
+      if (e.type === 'refused') lines.push(e.b === id ? `Asked ${N(e.a)} for ₹${e.amt}. Refused! I won't forget it.` : e.a === id ? `${N(e.b)} wanted ₹${e.amt} from me. I said no.` : `Saw ${N(e.b)} beg ${N(e.a)} for money.`);
+      else if (e.type === 'demand') lines.push(e.b === id ? `${N(e.a)} shamed me in front of everyone over the ₹${e.amt} I owe.` : e.a === id ? `Told ${N(e.b)} to return my ₹${e.amt}.` : `${N(e.a)} shouted at ${N(e.b)} about ₹${e.amt}.`);
+      else if (e.type === 'quarrel') lines.push(e.a === id || e.b === id ? `Fought with ${N(o)} about ${e.topic}.` : `${N(e.a)} and ${N(e.b)} quarrelled about ${e.topic}.`);
+      else if (e.type === 'lent') lines.push(e.a === id ? `Lent ${N(e.b)} ₹${e.amt}.` : `Borrowed ₹${e.amt} from ${N(e.a)}.`);
+      else if (e.type === 'makeup') lines.push(`Made up with ${N(o)}. Good.`);
+      else if (e.type === 'mutter') lines.push(e.a === id ? `That Hasmukh lives like a raja on co-op money. Said so too.` : `${N(e.a)} grumbled about Hasmukh and the co-op money.`);
+      else if (e.type === 'docked') lines.push(e.b === id ? `Hasmukh docked ₹${e.amt} from my milk money. In front of everyone!` : `Hasmukh docked ${N(e.b)}'s payment at the dairy.`);
+      else if (e.type === 'meeting') lines.push(`Fair meeting at the dairy. Hasmukh counted ₹${e.amt} into the cashbox.`);
+      else if (e.type === 'repaid') lines.push(e.a === id ? `Paid back ₹${e.amt} to ${N(e.b)}. A weight off.` : `${N(e.a)} returned my ₹${e.amt}.`);
+    }
+    const owed = w.debts.filter(x => x.d === id && !x.paid);
+    if (owed.length && d === 2) lines.push(`I still owe ${owed.map(x => `₹${x.amt} to ${x.c === SEC ? 'the co-op' : N(x.c)}`).join(' and ')}. How will I pay?`);
+    if (d === 2) {
+      if (id === w.culprit) lines.push(v.alibi.some(s => s.act === 'cards') ? `Night: played cards at ${N(w.friend)}'s, then slept. The rain was loud.` : 'Went to bed early. The rain was loud all night.');
+      else if (v.cover) lines.push(`${N(v.cover.who)} came over for cards in the evening.`);
+      else {
+        const seen = v.mem.filter(e => e.kind === 'saw' && e.attire && e.t0 > T(2, 21, 30) && e.t0 < T(3, 5, 0));
+        if (v.nightWhy) lines.push(`Couldn't sleep — ${v.nightWhy.replace(/^I /, 'I ')}.`);
+        if (v.nightOut) lines.push(id === KID ? `Sneaked out to the ${v.nightOut} in the rain!! Nobody knows.` : `Went to check the ${v.nightOut} in the rain.`);
+        for (const e of seen.slice(0, 2)) lines.push(`Saw ${e.clear ? N(e.s) : descOf(w.P[e.s].shawl.k, w.P[e.s].d.build)} near ${LN(e.place)} at that hour. Strange.`);
+      }
+    }
+    if (d >= 3) { const asked = [...v.rum.values()].filter(c => (c.kind === 'asked' || c.kind === 'suspects') && dayOf(c.rt) === d).length; if (asked) lines.push(`Everyone is talking about the constable's questions.`); }
+    days.push(h('div', { style: 'margin-bottom:12px' }, h('h3', { class: 'serif', style: 'margin:4px 0' }, d <= 2 ? `Day ${d} (before you arrived)` : `Investigation day ${d - 2}`), h('div', { class: 'serif', style: 'font-style:italic' }, lines.join(' ') || 'An ordinary day.')));
+  }
+  $('#cS').innerHTML = ''; $('#cS').append(h('button', { class: 'x ghost', onclick: () => $('#mS').classList.remove('on') }, '✕'), h('h2', null, `${v.d.name}'s diary`), ...days);
+  $('#mS').classList.add('on');
+}
+function drawPortrait(c, v) {
+  const g = c.getContext('2d'); g.fillStyle = '#e9d3a6'; g.fillRect(0, 0, 90, 90);
+  drawVillager(g, { ...v.d, id: v.id, shawlC: v.shawl.c }, 45, 45, 3.2, null, 0);
+}
+/* ---- searching ---- */
+function openSearch(loc) {
+  if (G.over) return;
+  $('#cS').innerHTML = '';
+  $('#cS').append(h('button', { class: 'x ghost', onclick: () => $('#mS').classList.remove('on') }, '✕'), h('h2', null, cap(LN(loc))),
+    h('p', null, `Search ${LN(loc)} for footprints, dropped items or the cashbox? (${G.searches} searches left today, takes 30 min)`),
+    h('button', { disabled: G.searches <= 0, onclick: () => doSearchUI(loc) }, 'Search here'));
+  $('#mS').classList.add('on');
+}
+function doSearchUI(loc) {
+  const w = G.w; G.searches--; G.sTotal++;
+  const res = doSearch(w, loc, new RNG(hashSeed(G.seed, loc, G.sTotal)));
+  const before = G.clues.length; pin(res.clues); const pins = G.clues.slice(before).map(c => c.n);
+  const near = w.P.filter(x => x.mode === 'at' && x.loc === loc);
+  w.newRumor(res.clues.some(c => c.type === 'cashbox') ? 'found' : 'searched', -1, -1, loc, 0, -1, near);
+  if (res.clues.some(c => c.type === 'cashbox')) w.whisper(`The constable found the cashbox at ${LN(loc)}! The whole village is talking.`, 'found');
+  advance(30);
+  $('#cS').innerHTML = '';
+  $('#cS').append(h('button', { class: 'x ghost', onclick: () => $('#mS').classList.remove('on') }, '✕'), h('h2', null, `Searching ${LN(loc)}`), ...res.lines.map(s => h('p', null, s)), pins.length ? h('p', null, ...pins.map(n => h('span', { class: 'pin' }, `📌 clue #${n}`))) : null);
+  renderSide();
+}
+/* ---- notebook ---- */
+function clashes() {
+  const out = [];
+  const claims = G.clues.filter(c => c.type === 'claim'), sights = G.clues.filter(c => c.type === 'sighting' && c.clear);
+  for (const cl of claims) for (const s of sights) {
+    if (s.subj !== cl.who) continue;
+    const g = cl.seg;
+    if (s.tRep >= g.t0 + 60 && s.tRep <= g.t1 - 60 && s.place !== g.loc && !(g.act === 'cards' && s.place === g.loc)) out.push({ claim: cl, sight: s });
+  }
+  const vouches = G.clues.filter(c => c.type === 'vouch');
+  for (const v of vouches) for (const s of sights) if (s.subj === v.who && s.tRep < G.w.P[v.src].cover.t1 - 30) out.push({ vouch: v, sight: s });
+  return out;
+}
+function alibiStatus(id) {
+  const cs = clashes().filter(x => (x.claim && x.claim.who === id) || (x.vouch && x.vouch.who === id));
+  if (cs.length) return ['contradicted', 'bad'];
+  const claims = G.clues.filter(c => c.type === 'claim' && c.who === id);
+  if (!claims.length) return ['unknown', 'unk'];
+  const conf = G.clues.some(c => (c.type === 'sighting' && c.clear && c.subj === id) || (c.type === 'vouch' && c.who === id) || (c.type === 'away' && c.about === id));
+  return conf ? ['confirmed', 'ok'] : ['unconfirmed', 'unk'];
+}
+function openNote() {
+  const C = $('#cN'); C.innerHTML = '';
+  const cl = clashes();
+  C.append(h('button', { class: 'x ghost', onclick: () => $('#mN').classList.remove('on') }, '✕'), h('h2', null, "Constable's notebook: the night of the theft"),
+    h('div', { class: 'small' }, 'Bars = what each person claims. Dots = sightings of them (green clear). Red thread = testimonies that clash.'),
+    h('canvas', { id: 'tl', width: 1120, height: 560 }),
+    h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px' },
+      h('div', null, h('h3', { class: 'serif' }, 'Alibis'), ...G.w.P.map(p => { const [s, k] = alibiStatus(p.id); return h('div', null, `${p.d.short}: `, h('span', { class: 'status ' + k }, s)); }),
+        h('h3', { class: 'serif' }, 'Contradictions'), cl.length ? cl.map(x => h('div', { class: 'clue clash' }, x.claim ? `✖ ${x.claim.text} — but ${x.sight.text}` : `✖ ${x.vouch.text} — but ${x.sight.text}`)) : h('div', { class: 'small' }, 'None found yet.')),
+      h('div', null, h('h3', { class: 'serif' }, 'All clues'), ...['motive', 'opportunity', 'evidence', 'testimony'].map(cat => h('div', null, h('b', null, cap(cat)), ...G.clues.filter(c => c.cat === cat).map(c => h('div', { class: 'clue ' + cat }, `#${c.n} ${c.text}`)))))));
+  $('#mN').classList.add('on'); drawTimeline($('#tl'), cl);
+}
+function drawTimeline(c, cl) {
+  const g = c.getContext('2d'), Wd = c.width, Ht = c.height, L = 130, top = 30, rh = (Ht - top - 10) / 12;
+  const X = t => L + (t - NIGHT0) / (NIGHT1 - NIGHT0) * (Wd - L - 14);
+  g.fillStyle = '#fffaf0'; g.fillRect(0, 0, Wd, Ht); g.font = '14px Segoe UI'; g.textAlign = 'center';
+  for (let t = NIGHT0; t <= NIGHT1; t += 60) { g.strokeStyle = '#e8d8b8'; g.beginPath(); g.moveTo(X(t), top - 6); g.lineTo(X(t), Ht); g.stroke(); g.fillStyle = '#7a5a3c'; g.fillText(shortTime(t), X(t), 18); }
+  if (G.w.rain) { g.fillStyle = 'rgba(80,120,200,.08)'; g.fillRect(X(G.w.rain.t0), top, X(G.w.rain.t1) - X(G.w.rain.t0), Ht - top); g.fillStyle = '#5a78b0'; g.fillText('rain', X(G.w.rain.t0) + 20, top + 10); }
+  const Y = id => top + id * rh + rh / 2;
+  g.textAlign = 'left';
+  for (const p of G.w.P) { g.fillStyle = p.shawl.c; g.beginPath(); g.arc(14, Y(p.id), 7, 0, 7); g.fill(); g.fillStyle = '#3a2414'; g.font = '15px Segoe UI'; g.fillText(p.d.short, 26, Y(p.id) + 5); }
+  const col = { sleep: '#9fb0d0', window: '#e8c46a', cards: '#d08ac0', at: '#9cc48a', away: '#bbbbbb' };
+  const hiT = new Set(cl.map(x => x.sight.key));
+  for (const k of G.clues.filter(c => c.type === 'claim')) {
+    const s = k.seg, x0 = X(Math.max(s.t0, NIGHT0)), x1 = X(Math.min(s.t1, NIGHT1)); if (x1 <= x0) continue;
+    g.fillStyle = col[s.act] || '#9cc48a'; g.fillRect(x0, Y(k.who) - rh * .3, x1 - x0, rh * .6);
+    g.fillStyle = '#3a2414'; g.font = '12px Segoe UI'; g.fillText((s.act === 'sleep' ? 'asleep' : s.act === 'cards' ? 'cards' : s.act === 'window' ? 'awake' : LN(s.loc || '').replace('the ', '')).slice(0, 16), x0 + 4, Y(k.who) + 4);
+  }
+  for (const s of G.clues.filter(c => c.type === 'sighting')) {
+    const row = s.subj != null ? s.subj : null; const x = X(s.tRep);
+    g.fillStyle = '#7a5a3c'; g.beginPath(); g.moveTo(x, Y(s.src) - 6); g.lineTo(x + 5, Y(s.src)); g.lineTo(x, Y(s.src) + 6); g.lineTo(x - 5, Y(s.src)); g.fill(); // observer eye
+    if (row != null) { g.fillStyle = s.clear ? '#2f8a3a' : '#d8962a'; g.beginPath(); g.arc(x, Y(row), 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+  }
+  for (const x of cl) {
+    const s = x.sight, tx = X(s.tRep), rowA = s.src, rowB = x.claim ? x.claim.who : x.vouch.src;
+    g.strokeStyle = '#d01010'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, Y(rowA)); g.bezierCurveTo(tx + 60, Y(rowA), tx + 60, Y(rowB), tx, Y(rowB)); g.stroke();
+    if (x.vouch) { g.beginPath(); g.moveTo(tx, Y(s.subj)); g.lineTo(tx, Y(rowB)); g.stroke(); }
+    g.font = 'bold 13px Segoe UI'; g.fillStyle = '#d01010';
+    for (const r of [rowA, rowB]) { const lab = shortTime(s.tRep); const tw = g.measureText(lab).width + 8; g.fillStyle = '#ffe1e1'; g.fillRect(tx + 8, Y(r) - 20, tw, 16); g.fillStyle = '#d01010'; g.fillText(lab, tx + 12, Y(r) - 7); }
+  }
+}
+/* ---- accusation ---- */
+const pickA = { who: -1, motive: null, opp: null, ev: null };
+function openAccuse(forced) {
+  const C = $('#cA'); C.innerHTML = '';
+  const cards = (cats, slot) => h('div', { class: 'col' }, h('h3', null, slot === 'motive' ? 'MOTIVE' : slot === 'opp' ? 'OPPORTUNITY' : 'EVIDENCE'),
+    ...G.clues.filter(c => cats.includes(c.type)).map(c => h('div', { class: 'clue ' + c.cat + (pickA[slot] === c ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { pickA[slot] = c; openAccuse(forced); } }, `#${c.n} ${c.text}`)),
+    ...(slot === 'opp' ? clashes().map((x, i) => { const c = { key: 'clash' + i, type: 'clash', who: x.claim ? x.claim.who : x.vouch.who, text: '✖ Contradiction: ' + (x.claim ? x.claim.text : x.vouch.text) + ' / ' + x.sight.text }; return h('div', { class: 'clue clash' + (pickA.opp && pickA.opp.key === c.key ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { pickA.opp = c; openAccuse(forced); } }, c.text); }) : []));
+  C.append(forced ? null : h('button', { class: 'x ghost', onclick: () => $('#mA').classList.remove('on') }, '✕'), h('h2', null, 'Name the thief'),
+    h('p', null, 'Pick the culprit and one card from each pile of your notebook.'),
+    h('div', { class: 'acc' },
+      h('div', { class: 'col' }, h('h3', null, 'CULPRIT'), ...G.w.P.filter(p => p.id !== KID).map(p => h('div', { class: 'vrow' + (pickA.who === p.id ? ' sel' : ''), style: pickA.who === p.id ? 'background:#f3d9a6' : '', onclick: () => { pickA.who = p.id; openAccuse(forced); } }, h('div', { class: 'dot', style: `background:${p.shawl.c}` }), p.d.short))),
+      cards(['motive'], 'motive'), cards(['sighting', 'sound', 'rumor', 'vouch', 'away'], 'opp'), cards(['footprint', 'item', 'itemid', 'cashbox'], 'ev')),
+    h('p', { style: 'text-align:center;margin-top:14px' }, h('button', { class: 'red', style: 'font-size:24px;padding:10px 30px', disabled: pickA.who < 0, onclick: () => { $('#mA').classList.remove('on'); runScene(); } }, 'Accuse under the banyan tree')));
+  $('#mA').classList.add('on');
+}
+function judge() {
+  const w = G.w, a = pickA.who, p = w.P[a];
+  const m = pickA.motive && pickA.motive.about === a;
+  const o = pickA.opp && (pickA.opp.type === 'clash' ? pickA.opp.who === a : pickA.opp.subj === a || (pickA.opp.desc && pickA.opp.desc.shawl === p.shawl.k && pickA.opp.desc.build === p.d.build) || (pickA.opp.type === 'sound'));
+  const oStrong = o && pickA.opp.type !== 'sound';
+  const e = pickA.ev && ((pickA.ev.type === 'footprint' && pickA.ev.shoe === p.shoe && pickA.ev.size === p.size && pickA.ev.rain) || (pickA.ev.type === 'itemid' && pickA.ev.about === a) || (pickA.ev.type === 'item' && pickA.ev.owner === a) || (pickA.ev.type === 'cashbox' && pickA.ev.loc === p.home));
+  const strength = (m ? 30 : 0) + (oStrong ? 30 : o ? 15 : 0) + (e ? 30 : 0) + (w.box.found ? 10 : 0);
+  return { right: a === w.culprit, m, o, e, strength };
+}
+let sceneLines = [], sceneI = 0, sceneTimer = 0;
+function runScene() {
+  G.over = true; const w = G.w, a = pickA.who, J = judge(); G.judge = J;
+  const say = (who, s) => sceneLines.push({ who, s });
+  sceneLines = []; sceneI = 0;
+  say('Sarpanch Govind', 'Bhaiyo ane beheno! The constable from Gandhinagar has a name for us.');
+  say('You', `The one who took the co-op cashbox is… ${w.P[a].d.name}.`);
+  say('The crowd', 'Arre! ' + w.P[a].d.short + '?! (murmurs ripple under the banyan)');
+  say('You', pickA.motive ? `Motive: ${pickA.motive.text}.` : 'I cannot say why.');
+  say(J.m ? 'The crowd' : 'Kanta-ben', J.m ? 'Haan, everyone knows that…' : 'That proves nothing, constable!');
+  say('You', pickA.opp ? `Opportunity: ${pickA.opp.text}.` : 'They had no alibi.');
+  say(J.o ? 'The crowd' : 'Govind-bhai', J.o ? 'So they were out that night…' : 'Anyone could have been out in that rain.');
+  say('You', pickA.ev ? `Evidence: ${pickA.ev.text}.` : 'I have no hard evidence.');
+  say(J.e ? 'The crowd' : 'Hasmukh-bhai', J.e ? '(a gasp) It points straight at them!' : 'That evidence could be anyone\'s.');
+  if (J.right) say(w.P[a].d.short, J.strength >= 70 ? 'I… I owed too much. I only meant to borrow it till the harvest. Maaf karo, forgive me.' : 'Lies! You can prove nothing! (but their hands are shaking)');
+  else say(w.P[a].d.short, 'Me?! I swear on Ambe Ma, I never touched it!');
+  say('Narrator', J.right ? `You named the right person. ${J.strength >= 70 ? 'The case holds.' : 'But the case is thin.'}` : `Wrong. The real thief, ${w.P[w.culprit].d.name}, watches quietly from the back of the crowd…`);
+  $('#scene').style.display = 'block'; sceneNext();
+}
+function sceneNext() {
+  clearTimeout(sceneTimer);
+  if (sceneI >= sceneLines.length) { $('#scene').style.display = 'none'; return showResults(); }
+  const l = sceneLines[sceneI++]; $('#sceneText').innerHTML = `<span class="who">${esc(l.who)}:</span> ${esc(l.s)}<div class="small" style="text-align:right;color:#c9a870">click to continue</div>`;
+  sceneTimer = setTimeout(sceneNext, 5200);
+}
+$('#scene').onclick = sceneNext;
+function drawScene(now) {
+  const c = $('#sceneC'), W2 = c.clientWidth, H2 = c.clientHeight; if (c.width !== W2) { c.width = W2; c.height = H2; }
+  const g = c.getContext('2d'), sc = Math.max(W2 / 520, H2 / 360); g.setTransform(sc, 0, 0, sc, W2 / 2 - 800 * sc, H2 / 2 - 470 * sc);
+  g.drawImage(STATIC, 0, 0);
+  const n = G.w.P.length; const pos = [];
+  G.w.P.forEach((p, i) => { const an = Math.PI * (0.15 + 0.7 * i / (n - 1)); pos[p.id] = { x: 800 + Math.cos(an) * 150, y: 500 + Math.sin(an) * 95 + 10 }; });
+  pos[pickA.who] = { x: 800 + Math.sin(now / 400) * 2, y: 455 };
+  for (const p of G.w.P) drawVillager(g, { ...p.d, id: p.id, shawlC: p.shawl.c }, pos[p.id].x, pos[p.id].y, 1.6, p.id === pickA.who ? '#ff3b2a' : null, 0);
+  drawVillager(g, { build: 'tall', skin: '#a8714a', sex: 'm', id: -1, shawlC: '#b9a06a' }, 800, 535, 1.7, '#ffd58a', 0);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const gr = g.createRadialGradient(W2 / 2, H2 / 2, H2 * .2, W2 / 2, H2 / 2, H2 * .9); gr.addColorStop(0, 'rgba(60,20,0,.1)'); gr.addColorStop(1, 'rgba(10,5,20,.8)'); g.fillStyle = gr; g.fillRect(0, 0, W2, H2);
+}
+function showResults() {
+  const w = G.w, J = G.judge, C = $('#cR'); C.innerHTML = '';
+  const dl = Math.max(0, 3 - day() + (hourOf(G.t) < 20 ? (20 - hourOf(G.t)) / 12 : 0)).toFixed(1);
+  C.append(h('h2', { style: `font-size:40px;color:${J.right ? 'var(--ok)' : 'var(--bad)'}` }, J.right ? 'Case closed: you caught the thief' : 'The wrong person'),
+    h('p', null, `You accused ${w.P[pickA.who].d.name}. The thief was ${w.P[w.culprit].d.name} (${w.P[w.culprit].d.role}). The cashbox was hidden at ${LN(w.hide0)}${w.box.found ? ' and you recovered it' : ''}.`),
+    h('p', null, 'Strength of your case'), h('div', { class: 'bar' }, h('div', { style: `width:${J.strength}%` })), h('p', null, `${J.strength}/100: motive ${J.m ? '✔' : '✘'} · opportunity ${J.o ? '✔' : '✘'} · evidence ${J.e ? '✔' : '✘'}`),
+    h('p', null, `Questions used: ${G.qTotal} · Searches: ${G.sTotal} · Days left: ${dl}`),
+    h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, h('button', { onclick: startReplay }, 'Replay the true night'), h('button', { onclick: () => location.search = `?seed=${G.seed}&diff=${G.diff}` }, 'Replay this case'), h('button', { class: 'ghost', onclick: () => location.search = `?seed=${G.seed + 1}&diff=${G.diff}` }, 'New case')));
+  $('#mR').classList.add('on');
+}
+/* ---- replay ---- */
+function startReplay() { $('#mR').classList.remove('on'); replay = { t: NIGHT0, play: true }; $('#replayBar').style.display = 'flex'; $('#rpSlide').max = NIGHT1 - NIGHT0; }
+$('#rpPlay').onclick = () => { replay.play = !replay.play; $('#rpPlay').textContent = replay.play ? '❚❚' : '▶'; };
+$('#rpSlide').oninput = e => { replay.t = NIGHT0 + +e.target.value; };
+$('#rpClose').onclick = () => { replay = null; $('#replayBar').style.display = 'none'; showResults(); };
+/* ---- map interaction ---- */
+let view = { s: 1, ox: 0, oy: 0 };
+function toWorld(ev) { const r = cv.getBoundingClientRect(); return { x: ((ev.clientX - r.left) * devicePixelRatio - view.ox) / view.s, y: ((ev.clientY - r.top) * devicePixelRatio - view.oy) / view.s }; }
+cv.addEventListener('click', ev => {
+  if (!G || replay || G.over) return; const p = toWorld(ev);
+  let best = -1, bd = 22;
+  for (const v of G.w.P) if (v.mode === 'at' || v.mode === 'walk') { const d = dist({ x: v.pos.x, y: v.pos.y + 4 }, p); if (d < bd) { bd = d; best = v.id; } }
+  let bl = null, bld = 70;
+  for (const k of LOC_IDS) { if (LOCS[k].offmap || k === 'chowk') continue; const d = dist(LOCS[k], p); if (d < bld) { bld = d; bl = k; } }
+  if (best >= 0 && (!bl || bd < bld)) return openQ(best);
+  if (bl) openSearch(bl); else if (best >= 0) openQ(best);
+});
+$('#bRest').onclick = () => G && !G.over && rest();
+$('#bNote').onclick = () => G && openNote();
+$('#bAccuse').onclick = () => G && !G.over && openAccuse(false);
+$('#bSpeed').onclick = () => { speed = speed === 0 ? 1 : speed === 1 ? 4 : 0; hud(); };
+/* ---- main loop ---- */
+let acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(100, now - (lastFrame || now)); lastFrame = now;
+  if ($('#scene').style.display === 'block') return drawScene(now);
+  const W2 = cv.clientWidth * devicePixelRatio, H2 = cv.clientHeight * devicePixelRatio;
+  if (!W2) return;
+  if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
+  view.s = Math.min(W2 / WW, H2 / WH); view.ox = (W2 - WW * view.s) / 2; view.oy = (H2 - WH * view.s) / 2;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1f150c'; ctx.fillRect(0, 0, W2, H2);
+  if (!STATIC || !G) return;
+  ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
+  const w = G.w;
+  if (replay) {
+    if (replay.play) { replay.t = Math.min(NIGHT1, replay.t + dt / 1000 * 18); $('#rpSlide').value = replay.t - NIGHT0; }
+    const t = Math.floor(replay.t);
+    const pos = id => { const m = w.lm[id][t]; return { x: w.lx[id][t], y: w.ly[id][t], show: m === 2 || m === 3 }; };
+    const windows = w.P.filter(p => w.lm[p.id][t] === 1).map(p => p.id);
+    const tea = w.P.some(p => w.ll[p.id][t] === LOC_IX.teastall && w.lm[p.id][t] === 2);
+    drawWorld(ctx, w, { t, pos, windows, teaOpen: tea, rain: w.rain && t >= w.rain.t0 && t < w.rain.t1, highlight: { [w.culprit]: '#ff3b2a' } });
+    // culprit trail
+    ctx.strokeStyle = 'rgba(255,60,40,.8)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath();
+    let on = false; for (let k = NIGHT0; k <= t; k += 2) { const m = w.lm[w.culprit][k]; if (m === 3 || m === 2) { if (!on) ctx.moveTo(w.lx[w.culprit][k], w.ly[w.culprit][k]); else ctx.lineTo(w.lx[w.culprit][k], w.ly[w.culprit][k]); on = true; } else on = false; }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = 'bold 20px Georgia'; ctx.fillStyle = '#ffd58a'; ctx.textAlign = 'center';
+    if (w.theftT && t >= w.theftT) ctx.fillText('✖ cashbox taken ' + shortTime(w.theftT), LOCS.dairy.x, LOCS.dairy.y + 70);
+    if (w.hideT && t >= w.hideT) ctx.fillText('✖ hidden here ' + shortTime(w.hideT), LOCS[w.hide0].x, LOCS[w.hide0].y + 60);
+    $('#rpTime').textContent = clockStr(t);
+    return;
+  }
+  if (speed && !$$('.modal.on').length && !G.over) { acc += dt / 1000 * (speed === 4 ? 4 : 1) * 1.2; if (acc >= 1) { const m = Math.floor(acc); acc -= m; if (hourOf(G.t) < 20) { advance(m); if (m && Math.random() < .2) renderSide(); } } }
+  const t = Math.min(w.t, w.N - 1);
+  drawWorld(ctx, w, { t: G.t, pos: id => { const p = w.P[id]; return { x: p.pos.x, y: p.pos.y, show: p.mode === 'at' || p.mode === 'walk' }; }, windows: w.P.filter(p => p.mode === 'window').map(p => p.id), teaOpen: w.P.some(p => p.loc === 'teastall' && p.mode === 'at') });
+}
+World.prototype.addHeat = World.prototype.addHeat || function (a, n) { a.heat += n; };
+/* ---- boot ---- */
+buildStatic();
+$('#bStart').onclick = () => {
+  $('#genMsg').textContent = 'Simulating two days in Rangpur…';
+  setTimeout(() => { const s = parseInt($('#seedIn').value, 10) || 42; newGame(s, $('#diffIn').value); $('#title').style.display = 'none'; }, 30);
+};
+requestAnimationFrame(frame);
+window.RANGPUR = { get G() { return G; }, newGame, ask: (id, k, a) => { curV = id; G.log[id] ||= []; ask(k, a); }, search: doSearchUI, openAccuse, pickA, runScene, judge };
+</script></body></html>
